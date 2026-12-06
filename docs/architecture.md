@@ -2,7 +2,7 @@
 
 ## 1. Summary
 
-Repotron runs on Cloudflare. Three TypeScript Workers and one Python container do the work. [phase-1-plan.md](phase-1-plan.md) holds the completed Phase 1 detail. [phase-2-plan.md](phase-2-plan.md) holds the eval gate.
+Repotron runs on Cloudflare. Three TypeScript Workers and one Python container do the work. [phase-1-plan.md](phase-1-plan.md) holds the completed Phase 1 detail. The eval gate is in `.github/workflows/eval.yml`.
 
 - `apps/web` is a static web app. An assets-only Worker serves it. It holds no API code. The browser calls the gateway over HTTPS.
 - `apps/gateway` is the public API Worker. It starts an index job and answers questions.
@@ -271,12 +271,12 @@ D1 stops at 10 GB for one database. The 30-day cleanup keeps the chunk text unde
 
 AI Gateway fronts each model call. It records the model id, the tokens, and the latency for the `answered_questions` row.
 
-- **Embeddings.** The model is OpenRouter `mongodb/voyage-code-4`. It gives 1024 dimensions. The context window is 32,000 tokens. The model facts are in [retrieval-improvement-plan.md](retrieval-improvement-plan.md).
+- **Embeddings.** The model is OpenRouter `mongodb/voyage-code-4`. It gives 1024 dimensions. The context window is 32,000 tokens.
   - The model id is the constant `EMBEDDING_MODEL_ID` in `packages/domain`, not a Worker var. The gateway and the pipeline must use the same model, and the Vectorize dimension depends on it.
   - A question uses `input_type` `query`. A chunk uses `input_type` `document`. The chunk text is the header, then the first docstring when the chunk has one, then the content.
   - One request embeds one chunk. `EMBED_BATCH_SIZE` is 1. `EMBED_CONCURRENCY` is 10, so ten calls run at the same time.
   - The pipeline calls `mongodb/voyage-code-4` on OpenRouter. `OPENROUTER_API_KEY` and `CF_AIG_TOKEN` are pipeline secrets.
-- **Reranker.** The reranker is OpenRouter `mongodb/rerank-3`. The model facts are in [retrieval-improvement-plan.md](retrieval-improvement-plan.md).
+- **Reranker.** The reranker is OpenRouter `mongodb/rerank-3`.
 - **Answer model.** OpenRouter model `anthropic/claude-haiku-5.5`, through the AI Gateway OpenRouter route. Stream the tokens. Temperature 0. The Worker var is `ANSWER_MODEL_ID`. The gateway calls it with `fetch`, with no SDK.
   - Set `reasoning.effort` to `none`. Thinking is on by default. Thinking tokens delay the first answer token and add to the output bill.
   - OpenRouter lists this model at $0.10 per million input tokens and $0.50 per million output tokens, as of November 2026.
@@ -384,7 +384,7 @@ One environment: staging. Each resource name is `repotron-staging-<role>`, such 
   3. Create each missing CI resource: the R2 bucket, the Vectorize index with its metadata indexes, and the AI Gateway.
   4. Deploy the pipeline, then the gateway. The gateway binds a Workflow of the pipeline. The pipeline deploy builds the indexer image, so the runner needs Docker.
 - `.github/workflows/deploy-web.yml` runs on a push to `develop` when `apps/web`, `packages/domain`, or the lockfile changes. It checks the web package and deploys `repotron-staging-web`. A web-only change does not run the staging workflow.
-- Phase 2: run `apps/evals` against staging. Fail on a regression. [phase-2-plan.md](phase-2-plan.md) holds the stages.
+- The eval job runs `apps/evals` against staging. It fails on a regression. [evals-workflow.md](evals-workflow.md) describes that job.
 - Manual setup: the Cloudflare API token, the D1 database, the Turnstile widget, the GitHub token, the OpenRouter key, the R2 API keys, and the Worker secrets. Each one gives a value that goes into the code or into a secret. [phase-1-plan.md](phase-1-plan.md), section 7, gives the delivery stages and each manual step.
 
 ### Why these Cloudflare products

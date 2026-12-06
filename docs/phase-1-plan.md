@@ -1,6 +1,6 @@
 # Phase 1 implementation plan: Index and ask
 
-**Status.** Completed on staging on November 16, 2026. A public repository indexes, and a question returns a cited answer. [phase-2-plan.md](phase-2-plan.md) holds the next work.
+**Status.** Completed on staging on November 16, 2026. A public repository indexes, and a question returns a cited answer.
 
 This plan turns Phase 1 of [prd.md](prd.md) into work that one implementer can do in order. It names every resource, table, route, and rule. It contains no application code.
 

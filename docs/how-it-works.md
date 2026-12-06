@@ -52,13 +52,10 @@ Phase 1 uses this path.
 
 ---
 
-## 3. Later phases
+## 3. After the first version
 
-These steps are not in the first version.
+These parts are in the product now.
 
-- **Phase 2.** A fixed question set scores each change. The score covers retrieval, faithfulness, and cost.
-- **Phase 3.** Keyword search joins the number search. A reranker, OpenRouter `mongodb/rerank-3`, scores the top 50 chunks and keeps the best 8 for the answer model.
-  - The user can limit a question to a language or a folder.
-  - Do not add a confidence label. The file and the lines are already on the citation.
-  - A symbol trace lists where a name is defined, then where the code uses it. That trace calls no model.
-- **Phase 4.** A public chart on `/dashboard` shows accuracy, latency, and cost for each version of Repotron.
+- A fixed question set scores a change. The score covers retrieval, faithfulness, and cost.
+- Keyword search joins the number search. A reranker, OpenRouter `mongodb/rerank-3`, orders the retrieved chunks. A "where is" question keeps the named function first.
+- `/dashboard` shows accuracy, latency, and cost for each version of Repotron.

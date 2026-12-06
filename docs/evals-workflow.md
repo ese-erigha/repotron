@@ -1,6 +1,6 @@
 # Eval workflow
 
-This file is the plan for steps 2 and 3. [phase-2-plan.md](phase-2-plan.md) owns the golden set, the six scores, and the baseline on the current staging gateway. That baseline is step 1. This file starts after `baseline.json` is on `develop`.
+This file describes the eval job. The golden set, the six scores, and `baseline.json` live under `apps/evals`.
 
 ## Step 2: Score the pull request's gateway
 
