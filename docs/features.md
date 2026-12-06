@@ -35,8 +35,6 @@ This file lists each feature, its phase, and the check that proves it on staging
 
 ## 3. Phase 2: Eval gate
 
-[phase-2-plan.md](phase-2-plan.md) holds the delivery stages.
-
 - **F-9: Golden set.** 3 repositories at fixed commits, with 60 questions written. The run asks 30.
   - The question kinds are identifier, concept, architecture, start-here, feature, and out-of-repository.
   - Each answerable question has ground-truth line ranges.
@@ -44,8 +42,6 @@ This file lists each feature, its phase, and the check that proves it on staging
 - **F-11: CI gate.** A pull request runs the 30 questions against a preview of that pull request's gateway when it changes the gateway, `packages/domain`, or `packages/db`. The check fails on a drop of more than 2 percentage points. A manual run always asks the 30 against the public staging URL.
 
 ## 4. Phase 3: Hybrid retrieval
-
-[phase-3-plan.md](phase-3-plan.md) holds the delivery stages.
 
 - **F-12: BM25 search.** An FTS5 table over the chunk text and the split identifiers. `getUserById` also matches `get user by id`.
 - **F-13: RRF fusion.** The dense list and the BM25 list merge by reciprocal rank, with `k` = 60.
@@ -56,8 +52,6 @@ This file lists each feature, its phase, and the check that proves it on staging
 - **F-22: Symbol trace.** The user types a symbol name. The result lists its definitions, then its usages. A keyword search on the identifiers does the work, with no model call.
 
 ## 5. Phase 4: Public dashboard
-
-[phase-4-plan.md](phase-4-plan.md) holds the delivery stages.
 
 - **F-17: Eval history.** CI stores each eval report in R2, keyed by the Repotron commit.
 - **F-18: Dashboard.** One public chart shows accuracy, p95 latency, and cost per question across commits.
@@ -90,13 +84,3 @@ Each step ends with one check on staging.
    - Check: the ablation report is in the repository. A trace of a golden identifier lists its definition first.
 10. **F-17 and F-18.**
     - Check: the dashboard shows the last 2 eval runs.
-
----
-
-## 7. For later
-
-- Follow-up questions that use the earlier turns
-- Private repositories through a GitHub App
-- A branch picker. Refer to [future-works.md](future-works.md).
-- Questions across two or more repositories
-- A call graph view from the Tree-sitter output

@@ -23,7 +23,6 @@ The product goal is a correct answer with a citation that the user can check. Th
 
 - Version 1 supports public GitHub repositories only.
 - Repotron indexes the head commit of the default branch at the time of the request. That branch is usually `main` or `master`.
-  - Branch selection is future work. Refer to [future-works.md](future-works.md).
 - Version 1 has no user accounts. Turnstile and a rate limit guard each index request.
 - An index is shared. Two users who ask about the same repository at the same commit use one index.
 - Each question stands alone. A follow-up question does not receive the earlier turns.
@@ -234,15 +233,11 @@ These are targets. Measure them on staging.
 
 ### Phase 2: Eval gate
 
-[phase-2-plan.md](phase-2-plan.md) holds the delivery stages.
-
 - [x] Add the golden set. Three repositories are pinned to fixed commits. Sixty questions are written. The run asks 30. The other 30 stay in `golden/hold/`.
 - [x] Add the retrieval metrics and the LLM-judge metrics.
 - [x] Write `baseline.json`. A pull request fails when one of the six scores drops by more than 0.02.
 
 ### Phase 3: Hybrid retrieval
-
-[phase-3-plan.md](phase-3-plan.md) holds the delivery stages.
 
 - [ ] Add the FTS5 table and BM25 search.
 - [ ] Add RRF.
@@ -254,8 +249,6 @@ These are targets. Measure them on staging.
 - [ ] Publish the ablation report.
 
 ### Phase 4: Public dashboard
-
-[phase-4-plan.md](phase-4-plan.md) holds the delivery stages.
 
 - [ ] Store each eval report in R2.
 - [ ] Add the dashboard screen.
