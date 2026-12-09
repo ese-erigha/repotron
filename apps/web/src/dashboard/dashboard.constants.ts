@@ -11,7 +11,7 @@ export const DASHBOARD_TEXT = {
   CITATION_ACCURACY: 'Citation accuracy',
   REFUSAL_ACCURACY: 'Refusal accuracy',
   FIRST_CHUNK: 'First chunk hit',
-  RETRIEVAL: 'Retrieval',
+  RETRIEVAL: 'Retrieval p95',
   COST: 'Cost',
 } as const
 
