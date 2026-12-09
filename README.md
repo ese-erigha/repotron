@@ -202,10 +202,11 @@ The public token is `b245f1498c915646282eeeafa38d88d61dad6b29c98962e6`. Send it 
 curl -sS https://repotron-staging-gateway.ese-erigha.workers.dev/mcp \
   -H "Authorization: Bearer b245f1498c915646282eeeafa38d88d61dad6b29c98962e6" \
   -H "content-type: application/json" \
+  -H "accept: application/json, text/event-stream" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
 
-The body is JSON-RPC 2.0. The methods are `initialize`, `tools/list`, and `tools/call`.
+The body is JSON-RPC 2.0. The methods are `initialize`, `tools/list`, and `tools/call`. The response is an event stream. The client must accept `application/json` and `text/event-stream`.
 
 - `start_index` takes `url`.
 - `read_index` takes `indexId`.
