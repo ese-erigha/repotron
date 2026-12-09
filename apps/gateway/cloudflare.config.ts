@@ -28,6 +28,7 @@ export default defineConfig({
       CLOUDFLARE_ACCOUNT_ID: bindings.text('ebdd8a56ec566f7624f98652addd5ecf'),
       AI_GATEWAY_ID: bindings.text('repotron-staging-ai-gateway'),
       ANSWER_MODEL_ID: bindings.text('anthropic/claude-haiku-5.5'),
+      MCP_PUBLIC_TOKEN: bindings.text('b245f1498c915646282eeeafa38d88d61dad6b29c98962e6'),
     },
   },
 })

@@ -50,6 +50,7 @@ export const ERROR_CODE = {
   repositoryNotFound: 'repository_not_found',
   indexNotReady: 'index_not_ready',
   rateLimited: 'rate_limited',
+  unauthorized: 'unauthorized',
   githubUnavailable: 'github_unavailable',
   internal: 'internal',
 } as const

@@ -1,18 +1,36 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import { ERROR_CODE } from 'repotron-domain'
 
-import { isMcpAuthorized } from './mcp-auth.ts'
+import { RequestError } from '../http-error.ts'
+import { MCP_ACCESS, readMcpAccess } from './mcp-auth.ts'
 
-describe('isMcpAuthorized', () => {
-  it('when the bearer token matches, then the call is authorized', () => {
-    assert.equal(isMcpAuthorized('Bearer agent-token', 'agent-token'), true)
+const env = { MCP_TOKEN: 'operator-token', MCP_PUBLIC_TOKEN: 'public-token' }
+
+describe('readMcpAccess', () => {
+  it('when the operator bearer matches, then the call is the operator', () => {
+    assert.equal(readMcpAccess('Bearer operator-token', env), MCP_ACCESS.operator)
+  })
+
+  it('when the public bearer matches, then the call is public', () => {
+    assert.equal(readMcpAccess('Bearer public-token', env), MCP_ACCESS.public)
   })
 
   it('when the bearer token is wrong, then the call is rejected', () => {
-    assert.equal(isMcpAuthorized('Bearer other-token', 'agent-token'), false)
+    assert.throws(
+      () => readMcpAccess('Bearer other-token', env),
+      (error: unknown) =>
+        error instanceof RequestError &&
+        error.status === 401 &&
+        error.code === ERROR_CODE.unauthorized &&
+        error.message === 'The MCP token is wrong.',
+    )
   })
 
-  it('when the secret is missing, then the call is rejected', () => {
-    assert.equal(isMcpAuthorized('Bearer agent-token', undefined), false)
+  it('when both secrets are missing, then the call says the token is not set', () => {
+    assert.throws(
+      () => readMcpAccess(null, {}),
+      (error: unknown) => error instanceof RequestError && error.message === 'The MCP token is not set.',
+    )
   })
 })

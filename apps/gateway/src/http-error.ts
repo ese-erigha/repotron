@@ -3,7 +3,7 @@ import { log } from 'log'
 import { ERROR_CODE, type ErrorCode } from 'repotron-domain'
 import type { ZodType } from 'zod'
 
-type HttpStatus = 400 | 403 | 404 | 409 | 429 | 500 | 503
+type HttpStatus = 400 | 401 | 403 | 404 | 409 | 429 | 500 | 503
 
 export class RequestError extends Error {
   readonly status: HttpStatus

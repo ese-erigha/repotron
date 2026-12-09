@@ -1,11 +1,17 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 
-const callStorage = new AsyncLocalStorage<{ remoteIp: string }>()
+import { MCP_ACCESS, type McpAccess } from './mcp-auth.ts'
 
-export function runMcpCall<T>(remoteIp: string, run: () => T): T {
-  return callStorage.run({ remoteIp }, run)
+const callStorage = new AsyncLocalStorage<{ remoteIp: string; access: McpAccess }>()
+
+export function runMcpCall<T>(remoteIp: string, access: McpAccess, run: () => T): T {
+  return callStorage.run({ remoteIp, access }, run)
 }
 
 export function mcpRemoteIp(): string {
   return callStorage.getStore()?.remoteIp ?? ''
+}
+
+export function isPublicMcpCall(): boolean {
+  return callStorage.getStore()?.access === MCP_ACCESS.public
 }
