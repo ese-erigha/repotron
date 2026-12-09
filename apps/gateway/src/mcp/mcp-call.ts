@@ -12,6 +12,10 @@ export function mcpRemoteIp(): string {
   return callStorage.getStore()?.remoteIp ?? ''
 }
 
+export function isMcpCall(): boolean {
+  return callStorage.getStore() !== undefined
+}
+
 export function isPublicMcpCall(): boolean {
   return callStorage.getStore()?.access === MCP_ACCESS.public
 }

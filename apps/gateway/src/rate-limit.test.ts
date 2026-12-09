@@ -1,8 +1,16 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { QUESTIONS_PER_HOUR, RATE_LIMIT_KIND, RATE_LIMIT_WINDOW_MS } from 'repotron-domain'
+import {
+  GLOBAL_INDEX_REQUESTS_PER_HOUR,
+  GLOBAL_QUESTIONS_PER_HOUR,
+  INDEX_REQUESTS_PER_HOUR,
+  QUESTIONS_PER_HOUR,
+  RATE_LIMIT_KIND,
+  RATE_LIMIT_SCOPE,
+  RATE_LIMIT_WINDOW_MS,
+} from 'repotron-domain'
 
-import { consumeRateLimit, type CountStore } from './rate-limit.ts'
+import { consumeRateLimit, limitFor, type CountStore } from './rate-limit.ts'
 
 describe('consumeRateLimit', () => {
   it('when the RateLimiter has already counted 5 index requests this hour, then the sixth is refused', async () => {
@@ -24,6 +32,12 @@ describe('consumeRateLimit', () => {
     await store.put(`${RATE_LIMIT_KIND.question}:${windowStart}`, QUESTIONS_PER_HOUR)
     const refused = await consumeRateLimit({ store, kind: RATE_LIMIT_KIND.question, now })
     assert.equal(refused.allowed, false)
+  })
+
+  it('when a scope is chosen, then the cap matches that scope', () => {
+    assert.equal(limitFor(RATE_LIMIT_SCOPE.global, RATE_LIMIT_KIND.index), GLOBAL_INDEX_REQUESTS_PER_HOUR)
+    assert.equal(limitFor(RATE_LIMIT_SCOPE.global, RATE_LIMIT_KIND.question), GLOBAL_QUESTIONS_PER_HOUR)
+    assert.equal(limitFor(RATE_LIMIT_SCOPE.client, RATE_LIMIT_KIND.index), INDEX_REQUESTS_PER_HOUR)
   })
 })
 

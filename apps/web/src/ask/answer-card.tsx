@@ -17,10 +17,11 @@ type AnswerCardProps = {
   onSelectCitation(number: number): void
   /** Asks the same question again after a failure. */
   onRetry(): void
+  canRetry: boolean
 }
 
 /** The question and its answer, from the first wait to the Share button. */
-export function AnswerCard({ answer, onSelectCitation, onRetry }: AnswerCardProps) {
+export function AnswerCard({ answer, onSelectCitation, onRetry, canRetry }: AnswerCardProps) {
   const isLoading = answer.phase === ANSWER_PHASE.WAITING || answer.phase === ANSWER_PHASE.RETRIEVED
   const isStreaming = answer.phase === ANSWER_PHASE.STREAMING
   const sourceNumbers = answer.citations.map((citation) => citation.number)
@@ -52,7 +53,7 @@ export function AnswerCard({ answer, onSelectCitation, onRetry }: AnswerCardProp
         {answer.error ? (
           <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
             <ErrorMessage message={readErrorText(answer.error)} />
-            <Button variant={BUTTON_VARIANT.SECONDARY} size={BUTTON_SIZE.SM} onClick={onRetry}>
+            <Button variant={BUTTON_VARIANT.SECONDARY} size={BUTTON_SIZE.SM} disabled={!canRetry} onClick={onRetry}>
               <RefreshCw aria-hidden className="size-3.5" />
               {ASK_TEXT.RETRY}
             </Button>

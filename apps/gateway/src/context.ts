@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { createDatabase, RepotronRepositories } from 'db'
-import type { RateLimitKind } from 'repotron-domain'
+import type { RateLimitKind, RateLimitScope } from 'repotron-domain'
 
 import type { RateLimitDecision } from './rate-limit.ts'
 import { readGatewayEnv, type GatewayEnv } from './env.ts'
@@ -39,7 +39,9 @@ export type VectorIndex = {
   ): Promise<{ matches?: { id: string }[] }>
 }
 
-type RateLimiterStub = { consume(kind: RateLimitKind): Promise<RateLimitDecision> }
+type RateLimiterStub = {
+  consume(kind: RateLimitKind, scope?: RateLimitScope): Promise<RateLimitDecision>
+}
 
 export type GatewayContext = {
   config: GatewayEnv

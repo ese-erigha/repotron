@@ -10,10 +10,11 @@ import { ASK_TEXT } from './ask.constants'
 type FeatureNameDialogProps = {
   onClose(): void
   onSubmit(featureName: string): void
+  canAsk: boolean
 }
 
 /** Asks for the name of the feature that the "Explain a feature" preset explains. */
-export function FeatureNameDialog({ onClose, onSubmit }: FeatureNameDialogProps) {
+export function FeatureNameDialog({ onClose, onSubmit, canAsk }: FeatureNameDialogProps) {
   const [featureName, setFeatureName] = useState('')
   const trimmed = featureName.trim()
 
@@ -39,7 +40,7 @@ export function FeatureNameDialog({ onClose, onSubmit }: FeatureNameDialogProps)
           <Button variant={BUTTON_VARIANT.GHOST} onClick={onClose}>
             {ASK_TEXT.FEATURE_CANCEL}
           </Button>
-          <Button type="submit" disabled={trimmed === ''}>
+          <Button type="submit" disabled={trimmed === '' || !canAsk}>
             {ASK_TEXT.FEATURE_SUBMIT}
           </Button>
         </div>

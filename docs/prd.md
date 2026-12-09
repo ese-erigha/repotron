@@ -201,9 +201,11 @@ These are targets. Measure them on staging.
   - Phase 1 measures to the dense list. Phase 3 measures to the reranked list.
 - **First token.** p95 under 3 seconds.
 - **Index time.** A repository with 1,000 source files is ready within 5 minutes.
-- **Abuse.** Turnstile guards each index request. The starting rate limits for each IP address are:
-  - 5 index requests each hour
-  - 30 questions each hour
+- **Abuse.** Turnstile guards each index request and each question. An eval call and an agent call skip the question check. The starting rate limits are:
+  - 5 index requests each hour for one IP address
+  - 30 questions each hour for one IP address
+  - 20 index requests each hour for the whole site
+  - 120 questions each hour for the whole site
   - A Durable Object counts these limits. The Workers rate limit binding allows only a 10-second or a 60-second period.
 - **Isolation.** A query reads one index only. The index id comes from the route, not from the question text.
 - **Retention.** A cron deletes an index that nobody queried for 30 days.

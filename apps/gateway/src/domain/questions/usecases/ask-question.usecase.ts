@@ -15,7 +15,9 @@ import type { QuestionBody } from '../questions.schema.ts'
 
 import { getConfig, getRepositories } from '../../../context.ts'
 import { RequestError } from '../../../http-error.ts'
+import { isMcpCall } from '../../../mcp/mcp-call.ts'
 import { consumeLimit, RATE_LIMIT_KIND } from '../../indexes/consume-limit.ts'
+import { verifyTurnstile } from '../../indexes/verify-turnstile.ts'
 import { keywordSearch, retrieveAnswerChunks, retrieveHybridChunks, semanticSearch, type SearchInput } from '../retrieve-chunks.ts'
 import { openAnswerStream } from '../stream-answer.ts'
 
@@ -29,7 +31,10 @@ export type AskQuestionInput = {
 
 export async function askQuestion(input: AskQuestionInput): Promise<ReadableStream<Uint8Array>> {
   const startedAt = Date.now()
-  if (!isEvalToken(input.evalToken)) await consumeLimit(RATE_LIMIT_KIND.question, input.remoteIp)
+  if (!isEvalToken(input.evalToken)) {
+    if (!isMcpCall()) await requireTurnstile(input.body, input.remoteIp)
+    await consumeLimit(RATE_LIMIT_KIND.question, input.remoteIp)
+  }
   const row = await getRepositories().repositoryIndexes.get(input.indexId)
   if (!row) throw new RequestError(404, ERROR_CODE.notFound, 'The index does not exist.')
   if (row.status !== INDEX_STATUS.ready) {
@@ -63,6 +68,13 @@ export async function askQuestion(input: AskQuestionInput): Promise<ReadableStre
 
 function isEvalToken(token: string): boolean {
   return token.length > 0 && token === getConfig().EVAL_TOKEN
+}
+
+async function requireTurnstile(body: QuestionBody, remoteIp: string): Promise<void> {
+  if (body.turnstileToken === undefined) {
+    throw new RequestError(400, ERROR_CODE.validationFailed, 'The Turnstile token is missing.')
+  }
+  await verifyTurnstile(body.turnstileToken, remoteIp)
 }
 
 async function retrieveQuestionChunks(

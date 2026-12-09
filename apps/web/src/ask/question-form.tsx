@@ -10,9 +10,11 @@ type QuestionFormProps = {
   onSubmit(question: string): void
   /** The preset buttons. They sit in the bottom row of the field. */
   presets: ReactNode
+  /** The browser check must pass before a question can be sent. */
+  canAsk: boolean
 }
 
-export function QuestionForm({ onSubmit, presets }: QuestionFormProps) {
+export function QuestionForm({ onSubmit, presets, canAsk }: QuestionFormProps) {
   const inputId = useId()
   const [question, setQuestion] = useState('')
   const trimmed = question.trim()
@@ -60,7 +62,7 @@ export function QuestionForm({ onSubmit, presets }: QuestionFormProps) {
           >
             {question.length} / {QUESTION_MAX_CHARS}
           </span>
-          <Button type="submit" disabled={trimmed === ''} title={ASK_TEXT.SUBMIT_HINT}>
+          <Button type="submit" disabled={trimmed === '' || !canAsk} title={ASK_TEXT.SUBMIT_HINT}>
             {ASK_TEXT.SUBMIT}
             <ArrowUp aria-hidden className="size-4" />
           </Button>

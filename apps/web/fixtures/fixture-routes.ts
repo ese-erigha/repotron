@@ -133,7 +133,7 @@ async function readJsonBody(request: Request): Promise<unknown> {
 
 /** Accepts the 3 body shapes of the gateway: a question, the start preset, or the feature preset. */
 function readQuestionBody(value: unknown): QuestionBody | undefined {
-  if (!isRecord(value)) return undefined
+  if (!isRecord(value) || !isFilled(value.turnstileToken)) return undefined
   if (value.preset === PRESET.startHere) return { preset: PRESET.startHere }
   if (value.preset === PRESET.explainFeature) {
     const featureName = readText(value.featureName, FEATURE_NAME_MAX_CHARS)

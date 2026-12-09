@@ -4,7 +4,9 @@ export {
   INDEX_STATUS,
   LANGUAGE,
   PRESET,
+  RATE_LIMIT_BUCKET,
   RATE_LIMIT_KIND,
+  RATE_LIMIT_SCOPE,
   STREAM_EVENT,
 } from './sets.ts'
 export type {
@@ -14,6 +16,7 @@ export type {
   Language,
   Preset,
   RateLimitKind,
+  RateLimitScope,
   StreamEventName,
 } from './sets.ts'
 export {
@@ -27,6 +30,8 @@ export {
   EMBEDDING_DIMENSIONS,
   FEATURE_NAME_MAX_CHARS,
   FILE_MAX_BYTES,
+  GLOBAL_INDEX_REQUESTS_PER_HOUR,
+  GLOBAL_QUESTIONS_PER_HOUR,
   INDEX_REQUESTS_PER_HOUR,
   INDEX_RETENTION_DAYS,
   LINE_OVERLAP,

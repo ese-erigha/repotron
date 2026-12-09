@@ -72,3 +72,14 @@ export const RATE_LIMIT_KIND = {
 } as const
 
 export type RateLimitKind = (typeof RATE_LIMIT_KIND)[keyof typeof RATE_LIMIT_KIND]
+
+export const RATE_LIMIT_SCOPE = {
+  client: 'client',
+  global: 'global',
+} as const
+
+export type RateLimitScope = (typeof RATE_LIMIT_SCOPE)[keyof typeof RATE_LIMIT_SCOPE]
+
+export const RATE_LIMIT_BUCKET = {
+  global: 'global',
+} as const

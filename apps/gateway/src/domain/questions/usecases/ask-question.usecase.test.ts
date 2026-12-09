@@ -27,6 +27,42 @@ const indexRow = {
 }
 
 describe('askQuestion', () => {
+  it('when the turnstile token is missing, then the question is refused before the rate limit', async () => {
+    const calls = { n: 0 }
+    await assert.rejects(
+      () =>
+        gatewayStorage.run(context({ calls, allowed: true }), () =>
+          askQuestion({
+            indexId: '9-abc',
+            body: { question: 'Where?' },
+            remoteIp: '203.0.113.5',
+            evalToken: '',
+            retrieval: '',
+          }),
+        ),
+      (error: unknown) => error instanceof RequestError && error.status === 400,
+    )
+    assert.equal(calls.n, 0)
+  })
+
+  it('when the turnstile check fails, then the question is refused before the rate limit', async () => {
+    const calls = { n: 0 }
+    await assert.rejects(
+      () =>
+        gatewayStorage.run(context({ calls, allowed: true, turnstile: 'fail' }), () =>
+          askQuestion({
+            indexId: '9-abc',
+            body: { question: 'Where?', turnstileToken: 'token' },
+            remoteIp: '203.0.113.5',
+            evalToken: '',
+            retrieval: '',
+          }),
+        ),
+      (error: unknown) => error instanceof RequestError && error.status === 403,
+    )
+    assert.equal(calls.n, 0)
+  })
+
   it('when the eval token matches, then the question does not call the rate limit', async () => {
     const calls = { n: 0 }
     const stream = await gatewayStorage.run(context({ calls, allowed: true }), () =>
@@ -49,7 +85,7 @@ describe('askQuestion', () => {
         gatewayStorage.run(context({ calls, allowed: false }), () =>
           askQuestion({
             indexId: '9-abc',
-            body: { question: 'Where?' },
+            body: { question: 'Where?', turnstileToken: 'token' },
             remoteIp: '203.0.113.5',
             evalToken: '',
             retrieval: 'bm25',
@@ -75,7 +111,7 @@ describe('askQuestion', () => {
       () =>
         askQuestion({
           indexId: '9-abc',
-          body: { question: 'Where is getUserById?' },
+          body: { question: 'Where is getUserById?', turnstileToken: 'token' },
           remoteIp: '203.0.113.5',
           evalToken: '',
           retrieval: '',
@@ -147,10 +183,14 @@ describe('askQuestion', () => {
 function context(input: {
   calls: { n: number }
   allowed: boolean
+  turnstile?: 'fail'
   keyword?: { indexId: string; match: string }
   onVectorQuery?: () => void
 }): GatewayContext {
-  globalThis.fetch = (async () => Response.json({ data: [{ embedding: [0.1], index: 0 }] })) as typeof fetch
+  globalThis.fetch = (async (url: string | URL) => {
+    if (String(url).includes('siteverify')) return Response.json({ success: input.turnstile !== 'fail' })
+    return Response.json({ data: [{ embedding: [0.1], index: 0 }] })
+  }) as typeof fetch
   return {
     config,
     repositories: {

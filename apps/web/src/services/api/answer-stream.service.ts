@@ -15,9 +15,9 @@ import { getHttpClient } from './client'
 import { INDEX_PATH } from './endpoints'
 
 export type QuestionBody =
-  | { question: string }
-  | { preset: typeof PRESET.startHere }
-  | { preset: typeof PRESET.explainFeature; featureName: string }
+  | { question: string; turnstileToken: string }
+  | { preset: typeof PRESET.startHere; turnstileToken: string }
+  | { preset: typeof PRESET.explainFeature; featureName: string; turnstileToken: string }
 
 export type AnswerStreamEvent =
   | { name: typeof STREAM_EVENT.retrieval; data: RetrievalEvent }

@@ -102,7 +102,7 @@ All endpoints are on the gateway, at its `workers.dev` URL. The browser calls th
 - **`POST /api/v1/indexes`** — starts an index job, or returns the existing index. Guard: Turnstile and the hourly index limit.
 - **`GET /api/v1/indexes`** — lists the 10 most recent ready indexes for the home screen.
 - **`GET /api/v1/indexes/:id`** — returns the status of one index.
-- **`POST /api/v1/indexes/:id/questions`** — answers one question as an event stream. Guard: the hourly question limit.
+- **`POST /api/v1/indexes/:id/questions`** — answers one question as an event stream. Guard: Turnstile, then the hourly question limit for the IP address and for the site. An eval call and an agent call skip Turnstile.
 - **`GET /api/v1/questions/:id`** — returns one shared answer.
 - **Any other `/api/v1/*` path** — `404` with the code `not_found`.
 
@@ -746,11 +746,11 @@ The intake upserts the row on each request, so a renamed repository keeps its id
 
 **Client address.** The rate limit key is the `CF-Connecting-IP` header. The browser calls the gateway directly, so the header holds the address of the user.
 
-**`RateLimiter` Durable Object.** Its name is the IP address. It has one method, `consume(kind)`, where `kind` is one of `RATE_LIMIT_KIND` (`index` or `question`).
+**`RateLimiter` Durable Object.** `consume(kind, scope)` counts one kind. `scope` is `client` or `global`. The client object is named with the IP address. The site object is named `global`.
 
 - The window is the current clock hour.
-- The object stores one count for each kind and window.
-- It allows the call when the count is below the limit (`INDEX_REQUESTS_PER_HOUR` 5, `QUESTIONS_PER_HOUR` 30). Otherwise it returns the seconds until the next hour.
+- Each object stores one count for each kind and window.
+- A client call allows 5 index requests and 30 questions. A site call allows 20 index requests and 120 questions. A refusal returns the seconds until the next hour.
 
 ### `POST /api/v1/indexes`
 
@@ -802,7 +802,7 @@ Body, one of these:
 
 Steps:
 
-1. Parse the body. Consume one `question` unit. Load the index. When the index is unknown, return `404`. When it is not `ready`, return `409`. These errors use the JSON envelope.
+1. Parse the body. For a browser call, verify the Turnstile token. Consume one `question` unit for the IP address, then one for the site. Load the index. When the index is unknown, return `404`. When it is not `ready`, return `409`. These errors use the JSON envelope.
 2. Build the question text. A preset uses the fixed text from `PRESET_QUESTION` in `packages/domain`.
 3. **Retrieve** (`retrieve-chunks.ts`):
    - Embed `formatQueryInput(question)` with `EMBEDDING_MODEL_ID`.
