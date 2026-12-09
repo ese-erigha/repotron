@@ -44,6 +44,9 @@ export {
   RECENT_INDEX_COUNT,
   REPOSITORY_MAX_FILES,
   REPOSITORY_MAX_KILOBYTES,
+  README_CHUNK_LIMIT,
+  README_FILE,
+  README_MAX_START_LINE,
   START_HERE_MAX_PATHS,
   STATUS_POLL_MS,
 } from './limits.ts'
@@ -54,6 +57,7 @@ export {
   PRESET_QUESTION,
   PRESET_SECTIONS,
   explainFeatureQuestion,
+  questionNeedsReadme,
   sectionsFor,
 } from './presets.ts'
 export { buildChunkId, buildGithubLineUrl, buildIndexId, parseRepositoryLink } from './links.ts'

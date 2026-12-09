@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 
 import { buildContract } from './contract.ts'
+import { PRESET } from './sets.ts'
+import { questionNeedsReadme } from './presets.ts'
 import { formatChunkInput, formatQueryInput } from './formats.ts'
 import { fuseRanks, keywordMatch, promoteSymbolHit } from './keywords.ts'
 import { buildGithubLineUrl, parseRepositoryLink } from './links.ts'
@@ -131,6 +133,23 @@ describe('buildGithubLineUrl', () => {
 describe('readCitedNumbers', () => {
   it('when a marker is outside the source list, then it is ignored', () => {
     assert.deepEqual(readCitedNumbers('See [1] and [9].', 2), [1])
+  })
+})
+
+describe('questionNeedsReadme', () => {
+  it('when the question asks what one project is, then the readme is required', () => {
+    assert.equal(questionNeedsReadme('What is Flask?', null), true)
+    assert.equal(questionNeedsReadme('How do I start a Hono app?', null), true)
+    assert.equal(questionNeedsReadme('What features does the Hono readme list?', null), true)
+  })
+
+  it('when the question is a policy, then the readme is not required', () => {
+    assert.equal(questionNeedsReadme('What is the refund policy?', null), false)
+    assert.equal(questionNeedsReadme('Where is the route decorator defined?', null), false)
+  })
+
+  it('when the preset is where do I start, then the readme is required', () => {
+    assert.equal(questionNeedsReadme('Where do I start?', PRESET.startHere), true)
   })
 })
 
