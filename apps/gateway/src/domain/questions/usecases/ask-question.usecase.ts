@@ -6,6 +6,10 @@ import {
   INDEX_STATUS,
   PRESET,
   PRESET_QUESTION,
+  questionNeedsReadme,
+  README_CHUNK_LIMIT,
+  README_FILE,
+  README_MAX_START_LINE,
   RETRIEVAL_MODE,
   RETRIEVAL_TOP_K,
   START_HERE_MAX_PATHS,
@@ -44,12 +48,14 @@ export async function askQuestion(input: AskQuestionInput): Promise<ReadableStre
   if (!repository) throw new RequestError(404, ERROR_CODE.notFound, 'The index does not exist.')
   const question = questionText(input.body)
   const preset = 'preset' in input.body ? input.body.preset : null
-  const [chunks, paths] = await Promise.all([
+  const [found, paths, readme] = await Promise.all([
     retrieveQuestionChunks(input, row.id, question),
     preset === PRESET.startHere
       ? getRepositories().sourceChunks.listPaths({ indexId: row.id, limit: START_HERE_MAX_PATHS })
       : Promise.resolve([]),
+    questionNeedsReadme(question, preset) ? listReadme(row.id) : Promise.resolve([]),
   ])
+  const chunks = prependReadme(found, readme)
   return openAnswerStream({
     index: {
       id: row.id,
@@ -93,6 +99,21 @@ async function retrieveQuestionChunks(
   }
   if (input.retrieval === RETRIEVAL_MODE.hybrid) return retrieveHybridChunks(indexId, question)
   return retrieveAnswerChunks(indexId, question)
+}
+
+function listReadme(indexId: string): Promise<SourceChunkRecord[]> {
+  return getRepositories().sourceChunks.listByPath({
+    indexId,
+    path: README_FILE,
+    maxStartLine: README_MAX_START_LINE,
+    limit: README_CHUNK_LIMIT,
+  })
+}
+
+function prependReadme(found: SourceChunkRecord[], readme: SourceChunkRecord[]): SourceChunkRecord[] {
+  const seen = new Set(found.map((chunk) => chunk.id))
+  const extra = readme.filter((chunk) => !seen.has(chunk.id))
+  return [...extra, ...found]
 }
 
 function questionText(body: QuestionBody): string {

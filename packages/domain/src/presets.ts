@@ -1,5 +1,8 @@
 import { PRESET, type Preset } from './sets.ts'
 
+const README_WORD = /\breadme\b/i
+const PROJECT_OVERVIEW = /^(?:how do i start\b|what is \S+\?$)/i
+
 export const PRESET_QUESTION = {
   [PRESET.startHere]: 'Where do I start?',
   [PRESET.explainFeature]: 'Explain this feature.',
@@ -25,4 +28,12 @@ export function explainFeatureQuestion(featureName: string): string {
 
 export function sectionsFor(preset: Preset): readonly string[] {
   return PRESET_SECTIONS[preset]
+}
+
+/** A start-here request, a readme question, or a one-name "what is" question. */
+export function questionNeedsReadme(question: string, preset: Preset | null): boolean {
+  if (preset === PRESET.startHere) return true
+  const text = question.trim()
+  if (README_WORD.test(text)) return true
+  return PROJECT_OVERVIEW.test(text)
 }

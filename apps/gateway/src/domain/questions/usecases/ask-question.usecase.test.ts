@@ -152,6 +152,41 @@ describe('askQuestion', () => {
     assert.equal(vectorQueries, 0)
   })
 
+  it('when the question asks what the project is, then the retrieval includes the readme', async () => {
+    const stream = await gatewayStorage.run(
+      context({ calls: { n: 0 }, allowed: true, readme: true }),
+      () =>
+        askQuestion({
+          indexId: '9-abc',
+          body: { question: 'What is Flask?', turnstileToken: 'token' },
+          remoteIp: '203.0.113.5',
+          evalToken: 'eval-token',
+          retrieval: '',
+        }),
+    )
+    const text = await new Response(stream).text()
+
+    assert.equal(text.includes('"path":"README.md"'), true)
+  })
+
+  it('when the question asks for a policy, then the readme is not loaded', async () => {
+    const readmeCalls = { n: 0 }
+    const stream = await gatewayStorage.run(
+      context({ calls: { n: 0 }, allowed: true, readmeCalls }),
+      () =>
+        askQuestion({
+          indexId: '9-abc',
+          body: { question: 'What is the refund policy?', turnstileToken: 'token' },
+          remoteIp: '203.0.113.5',
+          evalToken: 'eval-token',
+          retrieval: '',
+        }),
+    )
+    await new Response(stream).text()
+
+    assert.equal(readmeCalls.n, 0)
+  })
+
   it('when the eval token matches and retrieval is hybrid, then the question searches vectors and keywords', async () => {
     const keyword = { indexId: '', match: '' }
     let vectorQueries = 0
@@ -186,6 +221,8 @@ function context(input: {
   turnstile?: 'fail'
   keyword?: { indexId: string; match: string }
   onVectorQuery?: () => void
+  readme?: boolean
+  readmeCalls?: { n: number }
 }): GatewayContext {
   globalThis.fetch = (async (url: string | URL) => {
     if (String(url).includes('siteverify')) return Response.json({ success: input.turnstile !== 'fail' })
@@ -201,6 +238,25 @@ function context(input: {
       githubRepositories: { get: async () => ({ id: '9', owner: 'owner', name: 'repo' }) },
       sourceChunks: {
         listByIds: async () => [],
+        listByPath: async () => {
+          if (input.readmeCalls) input.readmeCalls.n += 1
+          if (!input.readme) return []
+          return [
+            {
+              id: 'readme-1',
+              indexId: '9-abc',
+              seq: 0,
+              path: 'README.md',
+              language: 'markdown',
+              symbol: 'Flask',
+              kind: 'heading',
+              startLine: 3,
+              endLine: 19,
+              content: 'Flask is a web framework.',
+              identifiers: '',
+            },
+          ]
+        },
         listIdsByKeyword: async (query: { indexId: string; match: string }) => {
           if (input.keyword) {
             input.keyword.indexId = query.indexId
