@@ -35,6 +35,7 @@ async function writeAnswer(controller: ReadableStreamDefaultController<Uint8Arra
   const encoder = new TextEncoder()
   const send = (name: string, data: unknown) => controller.enqueue(encoder.encode(eventBlock(name, data)))
   send(STREAM_EVENT.retrieval, { citations })
+  const retrievalMs = Date.now() - input.startedAt
   try {
     const answer = await writeTokens(send, input, citations)
     const doneAt = Date.now()
@@ -42,7 +43,7 @@ async function writeAnswer(controller: ReadableStreamDefaultController<Uint8Arra
       questionId: crypto.randomUUID().replaceAll('-', ''),
       inputTokens: answer.inputTokens,
       outputTokens: answer.outputTokens,
-      retrievalMs: doneAt - input.startedAt,
+      retrievalMs,
       firstTokenMs: answer.firstTokenAt === null ? null : answer.firstTokenAt - input.startedAt,
       answerMs: doneAt - input.startedAt,
     }

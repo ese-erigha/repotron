@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
+import { setTimeout as wait } from 'node:timers/promises'
 import { ERROR_CODE, STREAM_EVENT } from 'repotron-domain'
 
 import type { NewAnsweredQuestionRecord } from 'db'
@@ -82,6 +83,32 @@ describe('openAnswerStream', () => {
       await Promise.all(pending)
       assert.deepEqual(events.map((event) => event.name), [STREAM_EVENT.retrieval, STREAM_EVENT.token, STREAM_EVENT.done])
       assert.deepEqual(saved, ['9-abc'])
+    } finally {
+      globalThis.fetch = original
+    }
+  })
+
+  it('when the model is slow, then retrievalMs stops before the answer time', async () => {
+    const pending: Promise<unknown>[] = []
+    const startedAt = Date.now()
+    let modelStartedAt = 0
+    const original = globalThis.fetch
+    globalThis.fetch = (async () => {
+      modelStartedAt = Date.now()
+      await wait(30)
+      return new Response('data: {"choices":[{"delta":{"content":"See [1]."}}]}\n\ndata: [DONE]\n\n')
+    }) as typeof fetch
+    try {
+      const events = await gatewayStorage.run(context([], pending), async () =>
+        readEvents(openAnswerStream({ index, question: 'Where?', preset: null, chunks: [chunk()], paths: [], startedAt })),
+      )
+      await Promise.all(pending)
+      const done = events.find((event) => event.name === STREAM_EVENT.done)
+      assert.ok(done)
+      const retrievalMs = done.data.retrievalMs as number
+      const answerMs = done.data.answerMs as number
+      assert.equal(retrievalMs <= modelStartedAt - startedAt, true)
+      assert.equal(answerMs > retrievalMs, true)
     } finally {
       globalThis.fetch = original
     }

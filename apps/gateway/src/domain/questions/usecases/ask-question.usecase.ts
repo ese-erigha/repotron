@@ -28,6 +28,7 @@ export type AskQuestionInput = {
 }
 
 export async function askQuestion(input: AskQuestionInput): Promise<ReadableStream<Uint8Array>> {
+  const startedAt = Date.now()
   if (!isEvalToken(input.evalToken)) await consumeLimit(RATE_LIMIT_KIND.question, input.remoteIp)
   const row = await getRepositories().repositoryIndexes.get(input.indexId)
   if (!row) throw new RequestError(404, ERROR_CODE.notFound, 'The index does not exist.')
@@ -56,7 +57,7 @@ export async function askQuestion(input: AskQuestionInput): Promise<ReadableStre
     preset,
     chunks,
     paths,
-    startedAt: Date.now(),
+    startedAt,
   })
 }
 
