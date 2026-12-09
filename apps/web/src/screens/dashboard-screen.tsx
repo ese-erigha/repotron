@@ -1,6 +1,5 @@
 import { ChartLine } from 'lucide-react'
 
-import { EvalChart } from '../dashboard/eval-chart'
 import { DASHBOARD_TEXT } from '../dashboard/dashboard.constants'
 import { LatestScores } from '../dashboard/latest-scores'
 import { useEvalHistory } from '../dashboard/use-eval-history'
@@ -29,12 +28,7 @@ export function DashboardScreen() {
           description={DASHBOARD_TEXT.EMPTY_BODY}
         />
       ) : null}
-      {!history.isLoading && !history.error && newest ? (
-        <div className="mt-8">
-          <EvalChart evals={history.evals} />
-          <LatestScores summary={newest} />
-        </div>
-      ) : null}
+      {!history.isLoading && !history.error && newest ? <LatestScores summary={newest} /> : null}
     </div>
   )
 }

@@ -1,6 +1,6 @@
 export const DASHBOARD_TEXT = {
   TITLE: 'Scores',
-  LEAD: 'Recall, retrieval speed, and cost for each saved version.',
+  LEAD: 'Recall, retrieval speed, and cost for the newest saved run.',
   EMPTY_TITLE: 'No scores yet',
   EMPTY_BODY: 'Scores appear here after a check on develop passes.',
   NEWEST: 'Newest run',
