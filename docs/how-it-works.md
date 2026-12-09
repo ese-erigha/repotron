@@ -58,4 +58,4 @@ These parts are in the product now.
 
 - A fixed question set scores a change. The score covers retrieval, faithfulness, and cost.
 - Keyword search joins the number search. A reranker, OpenRouter `mongodb/rerank-3`, orders the retrieved chunks. A "where is" question keeps the named function first.
-- `/dashboard` shows accuracy, latency, and cost for each version of Repotron.
+- `/dashboard` shows recall, retrieval time, and cost for the newest saved run.

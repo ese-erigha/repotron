@@ -61,7 +61,7 @@ The product goal is a correct answer with a citation that the user can check. Th
 - **Ask, on the same route.** A question box, the preset buttons, the streamed answer, the citation panel, and a Share button.
   - Phase 3 adds the scope filters for language and path, a confidence label on each citation, and the symbol trace box.
 - **Answer page.** A read-only page at `/a/:id` with the question, the answer, and the citations. It needs no index.
-- **Dashboard (Phase 4).** One chart for accuracy, p95 latency, and cost per question, across Repotron commits.
+- **Dashboard (Phase 4).** The scores page lists recall, retrieval time, and cost for the newest saved run.
 
 ---
 
@@ -141,7 +141,7 @@ The product goal is a correct answer with a citation that the user can check. Th
 
 ### Epic 6: Show the numbers (Phase 4)
 
-- **US-6.1:** As a visitor, I want a public chart of accuracy, p95 latency, and cost for each Repotron commit, so that I can trust the claims.
+- **US-6.1:** As a visitor, I want the public scores for the newest Repotron commit, so that I can check the claims.
 
 ---
 

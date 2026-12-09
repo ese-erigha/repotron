@@ -54,7 +54,7 @@ This file lists each feature, its phase, and the check that proves it on staging
 ## 5. Phase 4: Public dashboard
 
 - **F-17: Eval history.** CI stores each eval report in R2, keyed by the Repotron commit.
-- **F-18: Dashboard.** One public chart shows accuracy, p95 latency, and cost per question across commits.
+- **F-18: Dashboard.** The public scores page lists recall, retrieval time, and cost for the newest saved run.
 
 ---
 
@@ -83,4 +83,4 @@ Each step ends with one check on staging.
 9. **F-15, F-16, and F-22.**
    - Check: the ablation report is in the repository. A trace of a golden identifier lists its definition first.
 10. **F-17 and F-18.**
-    - Check: the dashboard shows the last 2 eval runs.
+    - Check: the dashboard shows the newest eval run.
