@@ -113,6 +113,38 @@ describe('repositories', () => {
     assert.equal(row?.chunkTotal, 4)
   })
 
+  it('when the readme has more than 4 early chunks, then every early chunk is returned', async () => {
+    const repositories = openRepositories()
+    await repositories.githubRepositories.upsert({
+      id: '9',
+      owner: 'owner',
+      name: 'repo',
+      defaultBranch: 'main',
+      now: 1,
+    })
+    await repositories.repositoryIndexes.insertQueued({
+      id: '9-abc',
+      repositoryId: '9',
+      commitSha: 'abc',
+      embeddingModelId: EMBEDDING_MODEL_ID,
+      now: 1,
+    })
+    const early = [1, 20, 40, 60, 70].map((startLine, seq) => ({
+      ...chunk(`readme-${seq}`, seq),
+      path: 'README.md',
+      startLine,
+      endLine: startLine + 5,
+    }))
+    const late = { ...chunk('readme-late', 5), path: 'README.md', startLine: 81, endLine: 90 }
+    await repositories.sourceChunks.insertBatch([...early, late])
+    const rows = await repositories.sourceChunks.listByPath({
+      indexId: '9-abc',
+      path: 'README.md',
+      maxStartLine: 80,
+    })
+    assert.deepEqual(rows.map((row) => row.id), ['readme-0', 'readme-1', 'readme-2', 'readme-3', 'readme-4'])
+  })
+
   it('when a page of chunks is deleted, then a later chunk remains', async () => {
     const repositories = openRepositories()
     await repositories.githubRepositories.upsert({
