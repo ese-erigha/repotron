@@ -8,7 +8,7 @@ export type ListChunkIdPageInput = { indexId: string; limit: number }
 export type DeleteChunksThroughInput = { indexId: string; lastId: string }
 export type ListChunkPathsInput = { indexId: string; limit: number }
 export type ListChunksByKeywordInput = { indexId: string; match: string; limit: number }
-export type ListChunksByPathInput = { indexId: string; path: string; maxStartLine: number; limit: number }
+export type ListChunksByPathInput = { indexId: string; path: string; maxStartLine: number }
 
 export class SourceChunkRepository {
   private readonly database: RepotronDatabase
@@ -84,7 +84,6 @@ export class SourceChunkRepository {
         ),
       )
       .orderBy(asc(sourceChunks.startLine), asc(sourceChunks.seq))
-      .limit(input.limit)
   }
 
   async listPaths(input: ListChunkPathsInput): Promise<string[]> {

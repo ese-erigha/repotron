@@ -14,7 +14,6 @@ export const RRF_K = 60
 export const START_HERE_MAX_PATHS = 500
 export const README_FILE = 'README.md'
 export const README_MAX_START_LINE = 80
-export const README_CHUNK_LIMIT = 4
 export const QUESTION_MAX_CHARS = 1_000
 export const FEATURE_NAME_MAX_CHARS = 100
 export const RECENT_INDEX_COUNT = 10

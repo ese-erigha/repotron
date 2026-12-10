@@ -7,7 +7,6 @@ import {
   PRESET,
   PRESET_QUESTION,
   questionNeedsReadme,
-  README_CHUNK_LIMIT,
   README_FILE,
   README_MAX_START_LINE,
   RETRIEVAL_MODE,
@@ -106,7 +105,6 @@ function listReadme(indexId: string): Promise<SourceChunkRecord[]> {
     indexId,
     path: README_FILE,
     maxStartLine: README_MAX_START_LINE,
-    limit: README_CHUNK_LIMIT,
   })
 }
 
