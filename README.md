@@ -118,6 +118,13 @@ A reranker is a model that reorders a list. `mongodb/rerank-3` scores the combin
 
 A question that starts with "where is " moves one chunk to the front when its symbol matches the last name in the question. That move is not a search of the stored text.
 
+An overview question also puts the early README in front of that list. The pieces are every `README.md` chunk that starts by line 80. The reranker still runs. An overview question has one of four shapes.
+
+- It is "Where do I start?".
+- It names the readme.
+- It starts with "How do I start".
+- It is a one-name question such as "What is Flask?".
+
 The code does not run `fuseRanks`. That function mixes the two lists by rank, and no request calls it. The code does not walk a graph. The code does not hop from one chunk to another chunk.
 
 An eval call can request one list with `retrieval=dense`, `retrieval=bm25`, or `retrieval=hybrid`. A normal question uses the hybrid list, then the reranker, then the symbol move.
@@ -174,21 +181,20 @@ The questions are in git, written before this scores page.
 
 Each file has 10 questions. The 30 questions label 27 ranges. Six questions ask where a name is declared. Three questions sit outside the repository.
 
-The scores page shows one saved run, commit `25f1ae6`, from November 20, 2026.
+The latest eval check finds 23 of the 27 labeled ranges. Recall counts a labeled range that overlaps a retrieved chunk. Four labeled ranges are still missed.
 
-- Recall is 18 of the 27 labeled ranges. Recall counts a labeled range that overlaps a retrieved chunk.
 - First chunk hit is 6 of the 6 name questions. The first retrieved chunk overlaps the labeled range.
 - Refusal is 3 of the 3 outside questions. The answer contains the not-found sentence and cites nothing.
 
-Faithfulness is 0.9914. Answer relevance is 0.8850. Each number is a mean from a judge that reads the answer and the retrieved text. A judge is a second model call that scores an answer. These two numbers are not counts of questions.
+Faithfulness is 0.9901. Answer relevance is 0.8829. Each number is a mean from a judge that reads the answer and the retrieved text. A judge is a second model call that scores an answer. These two numbers are not counts of questions.
 
-Precision divides retrieved chunks that overlap a labeled range by every retrieved chunk. The answer path can return 8 semantic chunks plus 1 keyword chunk for one labeled range, so one hit keeps the ratio low.
-The saved precision is 0.0917. This check is weak.
+Precision divides retrieved chunks that overlap a labeled range by every retrieved chunk. One labeled range among several retrieved chunks keeps this ratio low.
+The latest precision is 0.0971. This check is weak.
 
 Citation accuracy divides cited chunks that overlap a labeled range by every cited chunk.
-The saved citation accuracy is 0.1768. This check is weak.
+The latest citation accuracy is 0.1907. This check is weak.
 
-The 95th percentile retrieval time is 6728 ms. The page shows 6,728 ms. The saved first-token time at that percentile is 761 ms. The page does not show that time. The saved cost is 0.0340617 dollars. The page shows $0.0341.
+The scores page shows the last manual eval. It does not update from a pull request check. The last saved page run has a retrieval p95 of 2,035 ms.
 
 The gate file is [apps/evals/baseline.json](apps/evals/baseline.json). A later run fails when one of its six ratios drops by more than 0.02.
 

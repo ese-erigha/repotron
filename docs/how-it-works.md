@@ -58,4 +58,5 @@ These parts are in the product now.
 
 - A fixed question set scores a change. The score covers retrieval, faithfulness, and cost.
 - Keyword search joins the number search. A reranker, OpenRouter `mongodb/rerank-3`, orders the retrieved chunks. A "where is" question keeps the named function first.
+- An overview question also includes every `README.md` chunk that starts by line 80. The reranker still runs.
 - `/dashboard` shows recall, retrieval time, and cost for the newest saved run.
