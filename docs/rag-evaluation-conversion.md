@@ -108,7 +108,7 @@ Owner: the agent.
 - Print each pass-to-fail row, with the question, the retrieved ranges, the answer, and the judge reason.
 - Keep the current 0.02 average gate until Stage 3. The new report can run beside it.
 
-A person reviews the pull request. No staging run is required for this stage.
+A person reviews the pull request. A harness change runs the 30 questions against staging. A docs-only change does not.
 
 Pull request: yes. The baseline format, the pass rules, and the flip report are code changes.
 

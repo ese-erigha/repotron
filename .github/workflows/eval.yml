@@ -50,6 +50,7 @@ jobs:
     name: Detect score paths
     outputs:
       score: ${{ steps.gate.outputs.score }}
+      preview: ${{ steps.gate.outputs.preview }}
       migrations: ${{ steps.gate.outputs.migrations }}
     steps:
       - uses: actions/checkout@v4
@@ -61,22 +62,30 @@ jobs:
         run: |
           if [ -f apps/evals/skip-score ]; then
             echo "score=false" >> "$GITHUB_OUTPUT"
+            echo "preview=false" >> "$GITHUB_OUTPUT"
             echo "migrations=false" >> "$GITHUB_OUTPUT"
             echo "The 30-question eval is off until apps/evals/skip-score is removed."
             exit 0
           fi
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "score=true" >> "$GITHUB_OUTPUT"
+            echo "preview=false" >> "$GITHUB_OUTPUT"
             echo "migrations=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           files=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" HEAD)
           echo "$files"
+          preview=false
+          score=false
           if echo "$files" | grep -qE '^(apps/gateway/|packages/domain/|packages/db/)'; then
-            echo "score=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "score=false" >> "$GITHUB_OUTPUT"
+            preview=true
+            score=true
           fi
+          if echo "$files" | grep -qE '^(apps/evals/|\.github/workflows/eval\.yml$)'; then
+            score=true
+          fi
+          echo "score=${score}" >> "$GITHUB_OUTPUT"
+          echo "preview=${preview}" >> "$GITHUB_OUTPUT"
           if echo "$files" | grep -qE '^infra/migrations/.*\.sql$'; then
             echo "migrations=true" >> "$GITHUB_OUTPUT"
           else
@@ -99,7 +108,7 @@ jobs:
 
   preview:
     needs: [lint, changes]
-    if: github.event.action != 'closed' && github.event_name == 'pull_request' && needs.changes.outputs.score == 'true' && needs.changes.outputs.migrations != 'true'
+    if: github.event.action != 'closed' && github.event_name == 'pull_request' && needs.changes.outputs.preview == 'true' && needs.changes.outputs.migrations != 'true'
     runs-on: ubuntu-latest
     name: Upload the gateway preview
     outputs:
@@ -205,6 +214,20 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
+      - name: Choose the gateway
+        env:
+          PREVIEW_REQUIRED: ${{ needs.changes.outputs.preview }}
+          EVAL_GATEWAY_ORIGIN: ${{ needs.preview.outputs.origin }}
+        run: |
+          if [ "$PREVIEW_REQUIRED" = "true" ] && [ -z "$EVAL_GATEWAY_ORIGIN" ]; then
+            echo "The preview origin is missing."
+            exit 1
+          fi
+          if [ -z "$EVAL_GATEWAY_ORIGIN" ]; then
+            echo "Scoring the staging gateway."
+          else
+            echo "Scoring ${EVAL_GATEWAY_ORIGIN}."
+          fi
       - name: Score the golden set
         env:
           EVAL_TOKEN: ${{ secrets.EVAL_TOKEN }}
@@ -214,6 +237,39 @@ jobs:
           EVAL_GATEWAY_ORIGIN: ${{ needs.preview.outputs.origin }}
           WRITE_BASELINE: ${{ inputs.write_baseline }}
         run: uv run python -m evals.run
+      - name: Keep the eval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: apps/evals/report.json
+          if-no-files-found: ignore
+      - name: Comment the pull request
+        if: github.event_name == 'pull_request' && hashFiles('apps/evals/report.json') != ''
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("apps/evals/report.json").read_text(encoding="utf-8"))
+          scores = report.get("scores", {})
+          lines = ["Eval scores for this pull request:", ""]
+          for name in (
+              "recall",
+              "precision",
+              "faithfulness",
+              "answerRelevance",
+              "citationAccuracy",
+              "refusalAccuracy",
+          ):
+              lines.append(f"- {name}: {scores.get(name)}")
+          lines.append("")
+          lines.append("The job log lists each retrieval pass-to-fail row.")
+          Path("/tmp/eval-comment.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+          gh pr comment "${{ github.event.pull_request.number }}" --body-file /tmp/eval-comment.md
       - uses: pnpm/action-setup@v4
         if: github.event_name == 'workflow_dispatch'
       - uses: actions/setup-node@v4
