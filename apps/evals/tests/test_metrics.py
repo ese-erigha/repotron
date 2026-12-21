@@ -1,4 +1,13 @@
-from evals.metrics import NOT_FOUND_ANSWER, QuestionScore, score_retrieval
+from evals.metrics import (
+    NOT_FOUND_ANSWER,
+    OUT_OF_REPO,
+    QuestionScore,
+    question_hit_at_1,
+    question_recall,
+    refusal_passed,
+    retrieval_passed,
+    score_retrieval,
+)
 from evals.ranges import LineRange
 
 
@@ -58,6 +67,33 @@ def test_when_the_question_is_out_of_repo_and_the_answer_refuses_then_only_refus
     assert scores.recall is None
     assert scores.precision is None
     assert scores.citation_accuracy is None
+
+
+def test_when_every_ground_truth_range_overlaps_then_the_retrieval_pass_is_true() -> None:
+    truth = LineRange("src/app.py", 10, 20)
+    retrieved = LineRange("src/app.py", 12, 30)
+    question = _question("concept", (truth,), (retrieved,), ())
+
+    assert retrieval_passed(question)
+    assert question_recall(question) == 1
+
+
+def test_when_one_ground_truth_range_misses_then_the_retrieval_pass_is_false() -> None:
+    first = LineRange("src/app.py", 10, 20)
+    second = LineRange("src/app.py", 40, 50)
+    retrieved = LineRange("src/app.py", 12, 30)
+    question = _question("concept", (first, second), (retrieved,), ())
+
+    assert not retrieval_passed(question)
+    assert question_recall(question) == 0.5
+
+
+def test_when_an_out_of_repo_answer_refuses_then_the_refusal_pass_is_true() -> None:
+    question = _question(OUT_OF_REPO, (), (), (), answer=NOT_FOUND_ANSWER)
+
+    assert refusal_passed(question)
+    assert question_recall(question) is None
+    assert question_hit_at_1(question) is None
 
 
 def _question(

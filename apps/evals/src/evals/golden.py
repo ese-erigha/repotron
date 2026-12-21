@@ -1,3 +1,4 @@
+import hashlib
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -18,12 +19,17 @@ class GoldenQuestion:
     ranges: tuple[LineRange, ...]
 
 
+@dataclass(frozen=True)
+class GoldenIndex:
+    repository: str
+    commit_sha: str
+    index_id: str
+
+
 def load_golden(directory: Path) -> list[GoldenQuestion]:
     questions: list[GoldenQuestion] = []
     for path in sorted(directory.glob("*.yaml")):
-        parsed: object = yaml.safe_load(path.read_text(encoding="utf-8"))
-        if not isinstance(parsed, dict):
-            raise TypeError(f"{path.name} is not a golden file.")
+        parsed = _golden_file(path)
         index_id = _text(parsed, "indexId")
         raw_questions = parsed.get("questions")
         if not isinstance(raw_questions, list):
@@ -32,6 +38,40 @@ def load_golden(directory: Path) -> list[GoldenQuestion]:
             if isinstance(item, dict):
                 questions.append(_question(item, index_id))
     return questions
+
+
+def load_golden_indexes(directory: Path) -> tuple[GoldenIndex, ...]:
+    indexes: list[GoldenIndex] = []
+    for path in sorted(directory.glob("*.yaml")):
+        parsed = _golden_file(path)
+        indexes.append(
+            GoldenIndex(
+                _text(parsed, "repository"),
+                _text(parsed, "commitSha"),
+                _text(parsed, "indexId"),
+            )
+        )
+    return tuple(indexes)
+
+
+def golden_hash(directory: Path) -> str:
+    digest = hashlib.sha256()
+    for path in sorted(directory.glob("*.yaml")):
+        digest.update(path.name.encode("utf-8"))
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+def _golden_file(path: Path) -> dict[str, object]:
+    parsed: object = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(parsed, dict):
+        raise TypeError(f"{path.name} is not a golden file.")
+    body: dict[str, object] = {}
+    for key, value in parsed.items():
+        if not isinstance(key, str):
+            raise TypeError(f"{path.name} has a key that is not text.")
+        body[key] = value
+    return body
 
 
 def _question(item: dict[str, object], index_id: str) -> GoldenQuestion:

@@ -4,15 +4,16 @@ This file describes the eval job. The golden set, the six scores, and `baseline.
 
 ## Step 2: Score the pull request's gateway
 
-`eval.yml` scores the gateway code from the pull request. The live staging URL stays on the last merge.
+`eval.yml` scores a pull request when the answer path or the eval harness changed. The live staging URL stays on the last merge.
 
 On each pull request to `develop`, and on each new push to that pull request, `eval.yml` does this when the score paths changed:
 
 1. Fail the job when the pull request adds a file under `infra/migrations`. The message says a schema change is scored after the merge.
-2. In the GitHub checkout only, set the Worker name to `repotron-pr-<number>-gateway`. The committed config stays `repotron-staging-gateway`. The rate-limiter binding stays pointed at `repotron-staging-gateway`.
-3. Deploy that Worker with `cf deploy` and the gateway secrets. Set `EVAL_GATEWAY_ORIGIN` to `https://repotron-pr-<number>-gateway.ese-erigha.workers.dev`. Delete that Worker when the pull request closes.
+2. When the pull request changes `apps/gateway`, `packages/domain`, or `packages/db`, deploy a preview. In the GitHub checkout only, set the Worker name to `repotron-pr-<number>-gateway`. The committed config stays `repotron-staging-gateway`. The rate-limiter binding stays pointed at `repotron-staging-gateway`.
+3. Deploy that Worker with `cf deploy` and the gateway secrets. Set `EVAL_GATEWAY_ORIGIN` to `https://repotron-pr-<number>-gateway.ese-erigha.workers.dev`. Delete that Worker when the pull request closes. When only the eval harness or `eval.yml` changed, skip the preview. The questions then call the staging gateway.
 4. Ask the 30 questions, one at a time, with the eval token.
-5. Compare the six scores with `baseline.json`. Exit 1 when any score drops by more than 0.02.
+5. Compare the six scores with `baseline.json`. Exit 1 when any score drops by more than 0.02. When the baseline holds one row per question, print each retrieval pass-to-fail row. That flip report does not fail the job.
+6. Keep `report.json` as a workflow artifact. On a pull request, comment the six scores.
 
 The preview uses the staging database, the staging vector index, and the staging rate limiter. A new Worker does not inherit secrets, so the deploy sends them. A manual run does not deploy a preview. It calls the public staging URL.
 
@@ -27,7 +28,7 @@ A pull request that only changes parsing or embedding is not visible to this eva
 
 The job timeout stays 60 minutes. One run is 30 answers plus the judge.
 
-The score runs when the pull request changes `apps/gateway`, `packages/domain`, or `packages/db`. A change to the eval harness, the workflow, or the docs lints and skips the preview and the 30 questions. A manual run always asks the 30 questions.
+The score runs when the pull request changes `apps/gateway`, `packages/domain`, `packages/db`, `apps/evals`, or `.github/workflows/eval.yml`. A docs-only change lints and skips the preview and the 30 questions. A manual run always asks the 30 questions against staging.
 
 ## Step 3: Block the merge
 
