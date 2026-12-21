@@ -61,6 +61,28 @@ def score_retrieval(questions: list[QuestionScore]) -> RetrievalScores:
     )
 
 
+def retrieval_passed(question: QuestionScore) -> bool:
+    if question.kind == OUT_OF_REPO or not question.truth:
+        return False
+    return _hit_count(question.truth, question.retrieved) == len(question.truth)
+
+
+def refusal_passed(question: QuestionScore) -> bool:
+    return _refused(question)
+
+
+def question_recall(question: QuestionScore) -> float | None:
+    if question.kind == OUT_OF_REPO or not question.truth:
+        return None
+    return _hit_count(question.truth, question.retrieved) / len(question.truth)
+
+
+def question_hit_at_1(question: QuestionScore) -> float | None:
+    if question.kind != IDENTIFIER:
+        return None
+    return 1.0 if _first_chunk_hits(question) else 0.0
+
+
 def _first_chunk_hits(question: QuestionScore) -> bool:
     if not question.retrieved:
         return False

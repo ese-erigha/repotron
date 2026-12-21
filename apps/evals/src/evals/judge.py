@@ -13,6 +13,8 @@ AI_GATEWAY_ID = "repotron-staging-ai-gateway"
 class JudgeScores:
     faithfulness: float
     answer_relevance: float
+    faithfulness_reason: str
+    answer_relevance_reason: str
 
 
 class GatewayModel(DeepEvalBaseLLM):  # type: ignore[no-untyped-call]
@@ -85,16 +87,27 @@ def _score_once(
 
 def _measure(model: GatewayModel, case: LLMTestCase) -> JudgeScores:
     faithfulness = FaithfulnessMetric(
-        threshold=0, model=model, include_reason=False, async_mode=False
+        threshold=0, model=model, include_reason=True, async_mode=False
     )
     relevance = AnswerRelevancyMetric(
-        threshold=0, model=model, include_reason=False, async_mode=False
+        threshold=0, model=model, include_reason=True, async_mode=False
     )
     faithfulness.measure(case)
     relevance.measure(case)
     if faithfulness.score is None or relevance.score is None:
         raise RuntimeError("The judge returned no score.")
-    return JudgeScores(faithfulness.score, relevance.score)
+    return JudgeScores(
+        faithfulness.score,
+        relevance.score,
+        _reason(faithfulness.reason),
+        _reason(relevance.reason),
+    )
+
+
+def _reason(value: object) -> str:
+    if isinstance(value, str):
+        return value
+    return ""
 
 
 def _message(payload: object) -> str:

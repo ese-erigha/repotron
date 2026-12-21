@@ -1,0 +1,22 @@
+---
+description: Chat replies stay short and easy to follow, and they keep the technical terms.
+alwaysApply: true
+---
+
+# Easy replies
+
+Use this for chat replies. Documents still follow `simple-english.mdc`.
+
+- Talk the way you would explain it to a teammate at a desk.
+- Contractions are fine in a chat reply.
+- Answer in a few short sentences. Stop when the question is answered.
+- Keep the technical term. Define it once, in the same sentence or the next one.
+- Do not replace a metric name with a vague phrase. Write Recall@K, not "how many right chunks came back".
+- Use one concrete example. Skip the other cases unless the user asked for the full method.
+- Do not follow a clear answer with a second list that repeats it.
+- Do not open side topics. The reader can ask.
+- A walkthrough the user asked for can be longer. Keep each step to two sentences.
+
+Before: Save the last good answers. Run the new code once and compare.
+
+After: Save the baseline as one row per question. Run the pull request on the same golden set and compare each question with that row.

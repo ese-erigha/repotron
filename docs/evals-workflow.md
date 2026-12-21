@@ -12,7 +12,7 @@ On each pull request to `develop`, and on each new push to that pull request, `e
 2. In the GitHub checkout only, set the Worker name to `repotron-pr-<number>-gateway`. The committed config stays `repotron-staging-gateway`. The rate-limiter binding stays pointed at `repotron-staging-gateway`.
 3. Deploy that Worker with `cf deploy` and the gateway secrets. Set `EVAL_GATEWAY_ORIGIN` to `https://repotron-pr-<number>-gateway.ese-erigha.workers.dev`. Delete that Worker when the pull request closes.
 4. Ask the 30 questions, one at a time, with the eval token.
-5. Compare the six scores with `baseline.json`. Exit 1 when any score drops by more than 0.02.
+5. Compare the six scores with `baseline.json`. Exit 1 when any score drops by more than 0.02. When the baseline holds one row per question, print each retrieval pass-to-fail row. That flip report does not fail the job.
 
 The preview uses the staging database, the staging vector index, and the staging rate limiter. A new Worker does not inherit secrets, so the deploy sends them. A manual run does not deploy a preview. It calls the public staging URL.
 

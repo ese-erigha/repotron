@@ -6,14 +6,35 @@ from pathlib import Path
 import httpx
 
 from evals.ask import AnswerResult, ask_question
-from evals.golden import load_golden
-from evals.judge import AnswerJudge, Complete, GatewayModel
-from evals.metrics import QuestionScore, score_retrieval
+from evals.baseline import (
+    average_scores,
+    build_baseline,
+    build_versions,
+    format_flip,
+    model_versions,
+    pass_to_fail,
+    question_rows,
+    read_json,
+    version_mismatch,
+    write_json,
+)
+from evals.golden import golden_hash, load_golden, load_golden_indexes
+from evals.judge import AnswerJudge, Complete, GatewayModel, JudgeScores
+from evals.metrics import (
+    OUT_OF_REPO,
+    QuestionScore,
+    question_hit_at_1,
+    question_recall,
+    refusal_passed,
+    retrieval_passed,
+    score_retrieval,
+)
 from evals.ranges import LineRange
 from evals.report import dollars, failing_scores, percentile_95
 
 GATEWAY_ORIGIN = "https://repotron-staging-gateway.ese-erigha.workers.dev"
 ROOT = Path(__file__).resolve().parents[2]
+MODELS_PATH = ROOT.parent.parent / "packages" / "domain" / "src" / "models.ts"
 
 
 def main() -> None:
@@ -53,9 +74,15 @@ def main() -> None:
                 first_token_ms.append(answer.first_token_ms)
             input_tokens += answer.input_tokens or 0
             output_tokens += answer.output_tokens or 0
-            records.append(
-                _record(question.id, answer, judgment.faithfulness, judgment.answer_relevance)
+            row = _record(
+                question.id,
+                question.kind,
+                question.question,
+                answer,
+                judgment,
+                scored[-1],
             )
+            records.append(row)
     retrieval = score_retrieval(scored)
     scores = {
         "recall": _required(retrieval.recall, "recall"),
@@ -79,44 +106,95 @@ def main() -> None:
         "identifierHitAt1": _required(retrieval.identifier_hit_at_1, "identifierHitAt1"),
         "questions": records,
     }
-    (ROOT / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    answer_model_id, embedding_model_id = model_versions(MODELS_PATH)
+    versions = build_versions(
+        golden_hash(ROOT / "golden"),
+        answer_model_id,
+        embedding_model_id,
+        load_golden_indexes(ROOT / "golden"),
+    )
+    report["versions"] = versions
+    write_json(ROOT / "report.json", report)
     print(json.dumps({"identifierHitAt1": retrieval.identifier_hit_at_1}, indent=2))
-    _finish(scores)
+    _finish(scores, versions, records)
 
 
 def _record(
-    question_id: str, answer: AnswerResult, faithfulness: float, relevance: float
+    question_id: str,
+    kind: str,
+    question: str,
+    answer: AnswerResult,
+    judgment: JudgeScores,
+    scored: QuestionScore,
 ) -> dict[str, object]:
+    out_of_repo = kind == OUT_OF_REPO
     return {
         "id": question_id,
+        "kind": kind,
+        "question": question,
         "retrieved": [_range(item) for item in answer.retrieved],
         "answer": answer.answer,
         "cited": [_range(item) for item in answer.cited],
-        "faithfulness": faithfulness,
-        "answerRelevance": relevance,
+        "faithfulness": judgment.faithfulness,
+        "answerRelevance": judgment.answer_relevance,
+        "recall": question_recall(scored),
+        "hitAt1": question_hit_at_1(scored),
+        "retrievalPass": None if out_of_repo else retrieval_passed(scored),
+        "refusalPass": refusal_passed(scored) if out_of_repo else None,
+        "judgeReason": _judge_reason(judgment),
     }
+
+
+def _judge_reason(judgment: JudgeScores) -> str:
+    return (
+        f"Faithfulness: {judgment.faithfulness_reason} "
+        f"Answer relevance: {judgment.answer_relevance_reason}"
+    )
 
 
 def _range(item: LineRange) -> dict[str, object]:
     return {"path": item.path, "startLine": item.start_line, "endLine": item.end_line}
 
 
-def _finish(scores: dict[str, float]) -> None:
+def _finish(
+    scores: dict[str, float],
+    versions: dict[str, object],
+    records: list[dict[str, object]],
+) -> None:
     baseline_path = ROOT / "baseline.json"
     print(json.dumps(scores, indent=2))
+    baseline = build_baseline(scores, versions, records)
     if os.environ.get("WRITE_BASELINE", "").strip() == "true":
-        baseline_path.write_text(json.dumps(scores, indent=2) + "\n", encoding="utf-8")
+        write_json(baseline_path, baseline)
         return
     if not baseline_path.exists():
         raise SystemExit("baseline.json is missing. Run the Eval workflow with write baseline.")
-    parsed: object = json.loads(baseline_path.read_text(encoding="utf-8"))
-    if not isinstance(parsed, dict):
-        raise SystemExit("baseline.json is not an object.")
-    baseline = {str(key): value for key, value in parsed.items() if isinstance(value, float | int)}
-    failed = failing_scores(scores, baseline)
+    parsed = read_json(baseline_path)
+    failed = failing_scores(scores, average_scores(parsed))
+    _print_flips(parsed, versions, records)
     if failed:
         print("Dropped scores: " + ", ".join(failed), file=sys.stderr)
         raise SystemExit(1)
+
+
+def _print_flips(
+    parsed: object,
+    versions: dict[str, object],
+    records: list[dict[str, object]],
+) -> None:
+    rows = question_rows(parsed)
+    if rows is None:
+        print("The baseline has no question rows. The flip report waits for a rewritten baseline.")
+        return
+    mismatch = version_mismatch(parsed, versions)
+    if mismatch is not None:
+        raise SystemExit(mismatch)
+    flipped = pass_to_fail(rows, records)
+    if not flipped:
+        print("No retrieval pass-to-fail rows.")
+        return
+    for row in flipped:
+        print(format_flip(row), file=sys.stderr)
 
 
 def _mean(values: list[float]) -> float:
