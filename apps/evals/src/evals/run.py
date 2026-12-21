@@ -38,6 +38,18 @@ MODELS_PATH = ROOT.parent.parent / "packages" / "domain" / "src" / "models.ts"
 
 
 def main() -> None:
+    report = score_report()
+    scores = _score_map(report)
+    versions = report.get("versions")
+    records = report.get("questions")
+    if not isinstance(versions, dict) or not isinstance(records, list):
+        raise SystemExit("The report has no versions or questions.")
+    version_map = _object_map(versions)
+    rows = [_object_map(item) for item in records]
+    _finish(scores, version_map, rows)
+
+
+def score_report() -> dict[str, object]:
     token = _env("EVAL_TOKEN")
     account_id = _env("CLOUDFLARE_ACCOUNT_ID")
     openrouter_key = _env("OPENROUTER_API_KEY")
@@ -116,7 +128,7 @@ def main() -> None:
     report["versions"] = versions
     write_json(ROOT / "report.json", report)
     print(json.dumps({"identifierHitAt1": retrieval.identifier_hit_at_1}, indent=2))
-    _finish(scores, versions, records)
+    return report
 
 
 def _record(
@@ -207,6 +219,28 @@ def _required(score: float | None, name: str) -> float:
     if score is None:
         raise SystemExit(f"The report has no {name}.")
     return score
+
+
+def _score_map(report: dict[str, object]) -> dict[str, float]:
+    raw = report.get("scores")
+    if not isinstance(raw, dict):
+        raise SystemExit("The report has no scores.")
+    scores: dict[str, float] = {}
+    for key, value in raw.items():
+        if isinstance(key, str) and isinstance(value, float | int) and not isinstance(value, bool):
+            scores[key] = float(value)
+    return scores
+
+
+def _object_map(value: object) -> dict[str, object]:
+    if not isinstance(value, dict):
+        raise SystemExit("The report has a row that is not an object.")
+    row: dict[str, object] = {}
+    for key, item in value.items():
+        if not isinstance(key, str):
+            raise SystemExit("The report has a key that is not text.")
+        row[key] = item
+    return row
 
 
 def _env(name: str) -> str:

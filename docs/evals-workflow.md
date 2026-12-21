@@ -30,6 +30,10 @@ The job timeout stays 60 minutes. One run is 30 answers plus the judge.
 
 The score runs when the pull request changes `apps/gateway`, `packages/domain`, `packages/db`, `apps/evals`, or `.github/workflows/eval.yml`. A docs-only change lints and skips the preview and the 30 questions. A manual run always asks the 30 questions against staging.
 
+## A/A measurement
+
+`uv run python -m evals.aa` scores the same staging gateway more than once. `AA_RUNS` sets the count. The count must be from 5 to 10. The default is 5. The command writes `aa-report.json` with the minimum, the maximum, and the standard deviation. It exits 1 when a retrieval pass flips between runs. This command calls the gateway and the judge. It writes answer rows.
+
 ## Step 3: Block the merge
 
 Turn on the required status check for the Eval job on `develop` only after step 2 is green once. Until then a red check does not block the merge, and the first pull request has no baseline to compare.
