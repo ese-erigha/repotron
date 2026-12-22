@@ -13,7 +13,7 @@ On each pull request to `develop`, and on each new push to that pull request, `e
 3. Deploy that Worker with `cf deploy` and the gateway secrets. Set `EVAL_GATEWAY_ORIGIN` to `https://repotron-pr-<number>-gateway.ese-erigha.workers.dev`. Delete that Worker when the pull request closes. When only the eval harness or `eval.yml` changed, skip the preview. The questions then call the staging gateway.
 4. Ask the 30 questions, one at a time, with the eval token.
 5. Compare the six scores with `baseline.json`. Exit 1 when recall, precision, or refusal accuracy drops at all. Exit 1 when faithfulness drops by more than 0.02, answer relevance drops by more than 0.05, or citation accuracy drops by more than 0.04. Exit 1 when a question passes on the baseline and fails on this run. A generation score drop larger than the A/A swing prints a warning and does not fail the job by itself.
-6. Keep `report.json` as a workflow artifact. On a pull request, comment the six scores.
+6. Keep `report.json` as a workflow artifact. On a pull request, comment the six scores. The report also lists recall, precision, Hit@1, faithfulness, and refusal accuracy for each question kind.
 
 The preview uses the staging database, the staging vector index, and the staging rate limiter. A new Worker does not inherit secrets, so the deploy sends them. A manual run does not deploy a preview. It calls the public staging URL.
 

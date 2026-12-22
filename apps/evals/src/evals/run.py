@@ -38,6 +38,7 @@ from evals.report import (
     failing_scores,
     percentile_95,
 )
+from evals.slices import slice_scores
 
 GATEWAY_ORIGIN = "https://repotron-staging-gateway.ese-erigha.workers.dev"
 ROOT = Path(__file__).resolve().parents[2]
@@ -124,6 +125,7 @@ def score_report() -> dict[str, object]:
             "dollars": dollars(input_tokens, output_tokens),
         },
         "identifierHitAt1": _required(retrieval.identifier_hit_at_1, "identifierHitAt1"),
+        "byKind": slice_scores(scored, records),
         "questions": records,
     }
     answer_model_id, embedding_model_id = model_versions(MODELS_PATH)
@@ -136,6 +138,7 @@ def score_report() -> dict[str, object]:
     report["versions"] = versions
     write_json(ROOT / "report.json", report)
     print(json.dumps({"identifierHitAt1": retrieval.identifier_hit_at_1}, indent=2))
+    print(json.dumps({"byKind": report["byKind"]}, indent=2))
     return report
 
 
