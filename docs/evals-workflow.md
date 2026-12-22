@@ -36,6 +36,10 @@ The score runs when the pull request changes `apps/gateway`, `packages/domain`, 
 
 The hold files for Hono and Zod name index ids that are not on staging. The Tier 2 run exits before it asks questions when an index id is missing. Flask hold uses the live Flask index.
 
+## Production review
+
+`uv run python -m evals.review` lists recent answered questions from staging. The call needs `EVAL_TOKEN`. A person confirms a wrong answer and writes the ground-truth line ranges. `uv run python -m evals.promote candidate.json` adds that labeled question to the golden set as a canary. The promote command refuses a candidate with no line ranges.
+
 ## A/A measurement
 
 `uv run python -m evals.aa` scores the same staging gateway more than once. `AA_RUNS` sets the count. The count must be from 5 to 10. The default is 5. The command writes `aa-report.json` with the minimum, the maximum, and the standard deviation. It exits 1 when a retrieval pass flips between runs. This command calls the gateway and the judge. It writes answer rows.
