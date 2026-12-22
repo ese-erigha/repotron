@@ -23,6 +23,7 @@ const ROUTE = {
   askQuestion: 'POST /indexes/:id/questions',
   readQuestion: 'GET /questions/:id',
   listEvalSummaries: 'GET /evals',
+  listAnsweredQuestions: 'GET /answered-questions',
 } as const
 
 const ID_SEGMENT = ':id'
@@ -54,6 +55,8 @@ async function routeRequest(store: FixtureStore, request: Request): Promise<Resp
       return readQuestion(store, route.id)
     case ROUTE.listEvalSummaries:
       return listEvalSummaries()
+    case ROUTE.listAnsweredQuestions:
+      return listAnsweredQuestions(request)
     default:
       throw new FixtureRequestError(FIXTURE_ERROR.missingRoute)
   }
@@ -65,6 +68,13 @@ function matchRoute(request: Request): MatchedRoute {
   const [resource = '', id = '', ...rest] = path.split('/').filter((segment) => segment !== '')
   const segments = id === '' ? [resource] : [resource, ID_SEGMENT, ...rest]
   return { name: `${request.method} /${segments.join('/')}`, id }
+}
+
+async function listAnsweredQuestions(request: Request): Promise<Response> {
+  if (request.headers.get('x-repotron-eval-token') !== 'eval-token') {
+    throw new FixtureRequestError(FIXTURE_ERROR.invalidRequest)
+  }
+  return Response.json({ questions: [] })
 }
 
 async function listRecentIndexes(store: FixtureStore): Promise<Response> {
