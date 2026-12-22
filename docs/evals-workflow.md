@@ -30,6 +30,12 @@ The job timeout stays 60 minutes. One run is 30 answers plus the judge.
 
 The score runs when the pull request changes `apps/gateway`, `packages/domain`, `packages/db`, `apps/evals`, or `.github/workflows/eval.yml`. A docs-only change lints and skips the preview and the 30 questions. A manual run always asks the 30 questions against staging.
 
+## Tier 2 nightly run
+
+`eval-nightly.yml` scores the 30 golden questions and the 30 hold questions every night, and on a manual run. The run calls the staging gateway. It stores the first Tier 2 baseline in R2. Later runs compare each question with that baseline and run a paired bootstrap. The job fails only when the confidence interval sits fully below zero and the drop is larger than the fail line.
+
+The hold files for Hono and Zod name index ids that are not on staging. The Tier 2 run exits before it asks questions when an index id is missing. Flask hold uses the live Flask index.
+
 ## A/A measurement
 
 `uv run python -m evals.aa` scores the same staging gateway more than once. `AA_RUNS` sets the count. The count must be from 5 to 10. The default is 5. The command writes `aa-report.json` with the minimum, the maximum, and the standard deviation. It exits 1 when a retrieval pass flips between runs. This command calls the gateway and the judge. It writes answer rows.
