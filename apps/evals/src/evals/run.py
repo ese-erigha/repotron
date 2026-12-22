@@ -1,6 +1,7 @@
 import json
 import os
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 import httpx
@@ -30,7 +31,13 @@ from evals.metrics import (
     score_retrieval,
 )
 from evals.ranges import LineRange
-from evals.report import dollars, failing_scores, percentile_95
+from evals.report import (
+    FAITHFULNESS_WARN_DROP,
+    RELEVANCE_WARN_DROP,
+    dollars,
+    failing_scores,
+    percentile_95,
+)
 
 GATEWAY_ORIGIN = "https://repotron-staging-gateway.ese-erigha.workers.dev"
 ROOT = Path(__file__).resolve().parents[2]
@@ -90,6 +97,7 @@ def score_report() -> dict[str, object]:
                 question.id,
                 question.kind,
                 question.question,
+                question.canary,
                 answer,
                 judgment,
                 scored[-1],
@@ -135,6 +143,7 @@ def _record(
     question_id: str,
     kind: str,
     question: str,
+    canary: bool,
     answer: AnswerResult,
     judgment: JudgeScores,
     scored: QuestionScore,
@@ -143,6 +152,7 @@ def _record(
     return {
         "id": question_id,
         "kind": kind,
+        "canary": canary,
         "question": question,
         "retrieved": [_range(item) for item in answer.retrieved],
         "answer": answer.answer,
@@ -183,30 +193,67 @@ def _finish(
         raise SystemExit("baseline.json is missing. Run the Eval workflow with write baseline.")
     parsed = read_json(baseline_path)
     failed = failing_scores(scores, average_scores(parsed))
-    _print_flips(parsed, versions, records)
+    flipped = _blocking_flips(parsed, versions, records)
     if failed:
         print("Dropped scores: " + ", ".join(failed), file=sys.stderr)
+    if flipped:
+        print("Pass-to-fail rows: " + ", ".join(flipped), file=sys.stderr)
+    if failed or flipped:
         raise SystemExit(1)
 
 
-def _print_flips(
+def _blocking_flips(
     parsed: object,
     versions: dict[str, object],
     records: list[dict[str, object]],
-) -> None:
+) -> list[str]:
     rows = question_rows(parsed)
     if rows is None:
-        print("The baseline has no question rows. The flip report waits for a rewritten baseline.")
-        return
+        print("The baseline has no question rows. The flip gate waits for a rewritten baseline.")
+        return []
     mismatch = version_mismatch(parsed, versions)
     if mismatch is not None:
         raise SystemExit(mismatch)
+    _print_generation_warnings(rows, records)
     flipped = pass_to_fail(rows, records)
     if not flipped:
-        print("No retrieval pass-to-fail rows.")
-        return
+        print("No pass-to-fail rows.")
+        return []
     for row in flipped:
         print(format_flip(row), file=sys.stderr)
+    return [_row_id(row) for row in flipped]
+
+
+def _print_generation_warnings(
+    baseline_rows: list[dict[str, object]],
+    current_rows: list[dict[str, object]],
+) -> None:
+    baseline_by_id = {str(row["id"]): row for row in baseline_rows}
+    for current in current_rows:
+        baseline = baseline_by_id.get(str(current["id"]))
+        if baseline is None:
+            continue
+        if _score_drop(baseline, current, "faithfulness") > FAITHFULNESS_WARN_DROP:
+            print(f"Generation warning: {current['id']} faithfulness dropped.", file=sys.stderr)
+        if _score_drop(baseline, current, "answerRelevance") > RELEVANCE_WARN_DROP:
+            print(f"Generation warning: {current['id']} answer relevance dropped.", file=sys.stderr)
+
+
+def _score_drop(baseline: dict[str, object], current: dict[str, object], name: str) -> Decimal:
+    before = baseline.get(name)
+    after = current.get(name)
+    if isinstance(before, bool) or isinstance(after, bool):
+        return Decimal(0)
+    if not isinstance(before, int | float) or not isinstance(after, int | float):
+        return Decimal(0)
+    return Decimal(str(before)) - Decimal(str(after))
+
+
+def _row_id(row: dict[str, object]) -> str:
+    value = row.get("id")
+    if not isinstance(value, str):
+        raise SystemExit("A question row has no id.")
+    return value
 
 
 def _mean(values: list[float]) -> float:

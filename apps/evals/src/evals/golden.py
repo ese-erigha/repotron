@@ -4,6 +4,7 @@ from pathlib import Path
 
 import yaml
 
+from evals.metrics import OUT_OF_REPO
 from evals.ranges import LineRange
 
 START_HERE = "Where do I start?"
@@ -17,6 +18,7 @@ class GoldenQuestion:
     question: str
     body: dict[str, str]
     ranges: tuple[LineRange, ...]
+    canary: bool
 
 
 @dataclass(frozen=True)
@@ -88,7 +90,8 @@ def _question(item: dict[str, object], index_id: str) -> GoldenQuestion:
     else:
         question = _text(item, "question")
         body = {"question": question}
-    return GoldenQuestion(question_id, kind, index_id, question, body, _ranges(item))
+    canary = kind == OUT_OF_REPO or item.get("canary") is True
+    return GoldenQuestion(question_id, kind, index_id, question, body, _ranges(item), canary)
 
 
 def _ranges(item: dict[str, object]) -> tuple[LineRange, ...]:
