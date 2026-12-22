@@ -1,8 +1,3920 @@
 {
-  "recall": 0.6666666666666666,
-  "precision": 0.10185185185185185,
-  "faithfulness": 0.9944444444444444,
-  "answerRelevance": 0.8910458302627541,
-  "citationAccuracy": 0.164021164021164,
-  "refusalAccuracy": 1.0
+  "scores": {
+    "recall": 0.8518518518518519,
+    "precision": 0.09712230215827339,
+    "faithfulness": 0.990468509984639,
+    "answerRelevance": 0.8904625282297561,
+    "citationAccuracy": 0.17983651226158037,
+    "refusalAccuracy": 1.0
+  },
+  "versions": {
+    "goldenHash": "6ea6871639532b94b254efaa6cbb5db7ffe6b1f69f8ed0114d59de7b570b3e78",
+    "answerModelId": "anthropic/claude-haiku-5.5",
+    "judgeModelId": "anthropic/claude-haiku-5.5",
+    "embeddingModelId": "mongodb/voyage-code-4",
+    "indexCommits": {
+      "pallets/flask": "49943b5a94413a530761350f04e896f76e8d620e",
+      "honojs/hono": "75ff8e3ea18485589816881c6278bc9783e56602",
+      "colinhacks/zod": "e32e08836e451e26f53f5ff6efe4fb92b07a47ad"
+    }
+  },
+  "questions": [
+    {
+      "id": "flask-identifier-01",
+      "kind": "identifier",
+      "question": "Where is the route decorator defined?",
+      "retrieved": [
+        {
+          "path": "src/flask/sansio/scaffold.py",
+          "startLine": 343,
+          "endLine": 373
+        },
+        {
+          "path": "src/flask/sansio/scaffold.py",
+          "startLine": 375,
+          "endLine": 441
+        },
+        {
+          "path": "src/flask/sansio/scaffold.py",
+          "startLine": 284,
+          "endLine": 293
+        },
+        {
+          "path": "tests/test_basic.py",
+          "startLine": 1742,
+          "endLine": 1764
+        },
+        {
+          "path": "src/flask/sansio/scaffold.py",
+          "startLine": 443,
+          "endLine": 465
+        },
+        {
+          "path": "src/flask/sansio/app.py",
+          "startLine": 605,
+          "endLine": 662
+        },
+        {
+          "path": "docs/patterns/viewdecorators.rst",
+          "startLine": 101,
+          "endLine": 160
+        },
+        {
+          "path": "src/flask/sansio/scaffold.py",
+          "startLine": 335,
+          "endLine": 341
+        },
+        {
+          "path": "src/flask/sansio/scaffold.py",
+          "startLine": 327,
+          "endLine": 333
+        }
+      ],
+      "answer": "The `route` decorator is defined as a method on the `Scaffold` class in `src/flask/sansio/scaffold.py`, at lines 343-373. It takes a URL `rule` and options, and returns a `decorator` that calls `self.add_url_rule(rule, endpoint, f, **options)` and then returns the view function unchanged [1].\n\nThe actual registration logic lives in `add_url_rule`, which `route` calls. In `scaffold.py` (lines 375-441) that method is only a stub that raises `NotImplementedError` [2]. The working implementation is in `src/flask/sansio/app.py` (lines 605-662), which builds the rule object and adds it to `self.url_map` [6].",
+      "cited": [
+        {
+          "path": "src/flask/sansio/scaffold.py",
+          "startLine": 343,
+          "endLine": 373
+        },
+        {
+          "path": "src/flask/sansio/scaffold.py",
+          "startLine": 375,
+          "endLine": 441
+        },
+        {
+          "path": "src/flask/sansio/app.py",
+          "startLine": 605,
+          "endLine": 662
+        }
+      ],
+      "faithfulness": 1.0,
+      "answerRelevance": 0.6,
+      "recall": 1.0,
+      "hitAt1": 1.0,
+      "retrievalPass": true,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found. Every claim in the actual output is supported by the retrieval context, so the response is fully faithful. Nicely done! Answer relevance: The score is 0.60 because the output includes several statements about the add_url_rule stub, its exception behavior, and its internal workings, which do not address where the route decorator is defined and dilute the answer. The score is not higher due to this extraneous detail, but it is at 0.60 because the output does contain some relevant content that partially answers the question about the route decorator's location.",
+      "canary": false
+    },
+    {
+      "id": "flask-identifier-02",
+      "kind": "identifier",
+      "question": "Where is jsonify defined?",
+      "retrieved": [
+        {
+          "path": "src/flask/json/__init__.py",
+          "startLine": 138,
+          "endLine": 170
+        },
+        {
+          "path": "src/flask/__init__.py",
+          "startLine": 1,
+          "endLine": 40
+        },
+        {
+          "path": "src/flask/json/provider.py",
+          "startLine": 19,
+          "endLine": 105
+        },
+        {
+          "path": "docs/blueprints.rst",
+          "startLine": 301,
+          "endLine": 315
+        },
+        {
+          "path": "src/flask/json/__init__.py",
+          "startLine": 1,
+          "endLine": 13
+        },
+        {
+          "path": "src/flask/json/__init__.py",
+          "startLine": 13,
+          "endLine": 44
+        },
+        {
+          "path": "src/flask/json/__init__.py",
+          "startLine": 47,
+          "endLine": 74
+        },
+        {
+          "path": "src/flask/sansio/app.py",
+          "startLine": 1,
+          "endLine": 53
+        },
+        {
+          "path": "src/flask/json/provider.py",
+          "startLine": 1,
+          "endLine": 19
+        }
+      ],
+      "answer": "`jsonify` is defined in `src/flask/json/__init__.py` at lines 138-170 as a function taking `*args` and `**kwargs`. It returns `current_app.json.response(*args, **kwargs)`, so the actual serialization is delegated to the app's JSON provider [1].\n\nIt is re-exported from the package root: `src/flask/__init__.py` contains `from .json import jsonify as jsonify` [2].",
+      "cited": [
+        {
+          "path": "src/flask/json/__init__.py",
+          "startLine": 138,
+          "endLine": 170
+        },
+        {
+          "path": "src/flask/__init__.py",
+          "startLine": 1,
+          "endLine": 40
+        }
+      ],
+      "faithfulness": 1.0,
+      "answerRelevance": 0.8333333333333334,
+      "recall": 1.0,
+      "hitAt1": 1.0,
+      "retrievalPass": true,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found, meaning every claim in the actual output is fully supported by the retrieval context. Great work keeping the response grounded in the source material! Answer relevance: The score is 0.83 because the output is mostly relevant to the question of where jsonify is defined, but it is not higher because it includes a statement describing the function's parameter signature, which does not address the location of its definition and therefore dilutes the focus of the answer.",
+      "canary": false
+    },
+    {
+      "id": "flask-concept-01",
+      "kind": "concept",
+      "question": "How does Flask turn a view return value into a response?",
+      "retrieved": [
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1267,
+          "endLine": 1407
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1056,
+          "endLine": 1090
+        },
+        {
+          "path": "src/flask/helpers.py",
+          "startLine": 151,
+          "endLine": 197
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 993,
+          "endLine": 1021
+        },
+        {
+          "path": "src/flask/wrappers.py",
+          "startLine": 222,
+          "endLine": 255
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1023,
+          "endLine": 1054
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1441,
+          "endLine": 1469
+        },
+        {
+          "path": "src/flask/typing.py",
+          "startLine": 1,
+          "endLine": 88
+        }
+      ],
+      "answer": "Flask turns a view's return value into a response in a few steps:\n\n1. **Dispatch.** `dispatch_request` matches the URL, calls the view function for that endpoint with the URL arguments, and returns whatever the view returned. This does not have to be a response object. [4]\n\n2. **Preprocessing and exception handling.** `full_dispatch_request` runs the request-started hooks and preprocessing, calls `dispatch_request`, and catches any exception, routing it to `handle_user_exception`. Its result then goes to `finalize_request`. [6]\n\n3. **Conversion.** `finalize_request` calls `make_response(rv)` to convert the return value into a response object, then runs `process_response` and sends the `request_finished` signal. [2]\n\n4. **`make_response` does the conversion.** [1]\n   - **Tuples:** A 3-tuple is unpacked as `(body, status, headers)`. A 2-tuple is read as `(body, headers)` if the second item is a `Headers`, `dict`, `tuple`, or `list`; otherwise it is `(body, status)`. Other lengths raise `TypeError`. [1]\n   - **None:** A `None` body raises `TypeError`, since the view must return a response. [1]\n   - **Strings, bytes, and iterators:** These are passed to `response_class(...)` along with any status and headers, and that class sets them. [1]\n   - **dict and list:** These are converted to a JSON response via `self.json.response`. [1]\n   - **Response objects and WSGI callables:** A `BaseResponse` instance or a callable is coerced to `response_class` with `force_type`. [1]\n   - **Other types:** These raise `TypeError`. [1]\n   - **Status and headers:** If a status was given, it is applied as a string or as `status_code`. Any extra headers are merged into `rv.headers`. [1]\n\n5. **Default response class.** `response_class` is `Response`, which defaults to the `text/html` mimetype. Subclassing it and setting `Flask.response_class` replaces the default. [5]\n\n6. **After-request processing.** `process_response` runs the after-request functions in order, then saves the session if one exists. [7]\n\nThe `flask.make_response` helper just calls `current_app.make_response` with the same arguments, so a view can build and modify a response before returning it. [3]",
+      "cited": [
+        {
+          "path": "src/flask/app.py",
+          "startLine": 993,
+          "endLine": 1021
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1023,
+          "endLine": 1054
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1056,
+          "endLine": 1090
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1267,
+          "endLine": 1407
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1267,
+          "endLine": 1407
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1267,
+          "endLine": 1407
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1267,
+          "endLine": 1407
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1267,
+          "endLine": 1407
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1267,
+          "endLine": 1407
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1267,
+          "endLine": 1407
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1267,
+          "endLine": 1407
+        },
+        {
+          "path": "src/flask/wrappers.py",
+          "startLine": 222,
+          "endLine": 255
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1441,
+          "endLine": 1469
+        },
+        {
+          "path": "src/flask/helpers.py",
+          "startLine": 151,
+          "endLine": 197
+        }
+      ],
+      "faithfulness": 0.9090909090909091,
+      "answerRelevance": 0.9354838709677419,
+      "recall": 1.0,
+      "hitAt1": null,
+      "retrievalPass": true,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 0.91 because the actual output contains two minor contradictions. It claims that a callable return value is coerced with force_type, but the context says such a callable is called as a WSGI application and its result is used to build the response, with no mention of force_type coercion. It also states that after_request functions run in order of registration, while the context says they run in reverse order. The claim that the session is saved only when it is not a null session is consistent with the context, so most of the output remains faithful. Answer relevance: The score is 0.94 because the actual output almost entirely addresses how Flask converts a view's return value into a response, which is what the input asks. It is not higher because two statements drift off-topic: describing the signal sent at the end of the request and describing session saving. Both concern request teardown rather than the return-value-to-response conversion, so they dilute the answer's focus slightly.",
+      "canary": false
+    },
+    {
+      "id": "flask-concept-02",
+      "kind": "concept",
+      "question": "How does Flask dispatch a request to a view?",
+      "retrieved": [
+        {
+          "path": "src/flask/app.py",
+          "startLine": 993,
+          "endLine": 1021
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1023,
+          "endLine": 1054
+        },
+        {
+          "path": "tests/test_views.py",
+          "startLine": 17,
+          "endLine": 25
+        },
+        {
+          "path": "src/flask/ctx.py",
+          "startLine": 405,
+          "endLine": 414
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1627,
+          "endLine": 1677
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1409,
+          "endLine": 1439
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1056,
+          "endLine": 1090
+        },
+        {
+          "path": "src/flask/ctx.py",
+          "startLine": 416,
+          "endLine": 444
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 566,
+          "endLine": 592
+        }
+      ],
+      "answer": "Flask dispatches a request to a view in a sequence of steps:\n\n1. The WSGI entry point creates a request context and pushes it. Pushing the request context triggers URL matching: `match_request` asks the URL adapter for the matched rule and view arguments, and stores either those or a routing exception on the request [8][4].\n\n2. `wsgi_app` calls `full_dispatch_request`, which sends the `request_started` signal and then runs `preprocess_request` [5][2].\n\n3. `preprocess_request` runs URL value preprocessors and then the `before_request` functions for the app and its blueprints. If any of these returns a non-None value, that value is used in place of a view return value and dispatch stops there [6].\n\n4. If no preprocessor short-circuited, `dispatch_request` runs. If there is a routing exception, it is raised (via `raise_routing_exception`) [1][9]. If the rule allows automatic OPTIONS and the method is OPTIONS, Flask builds a default options response [1]. Otherwise it looks up `view_functions[rule.endpoint]`, ensures it is callable synchronously, and calls it with the matched `view_args` as keyword arguments [1].\n\n5. Any exception raised during steps 3\u20134 goes to `handle_user_exception` [2]. The return value (from the view, a before-request hook, or an error handler) is passed to `finalize_request`, which converts it to a response with `make_response`, runs `process_response`, and sends `request_finished` [2][7].\n\n6. Class-based views follow the same path. A `View` subclass registered with `as_view` is a view function whose `dispatch_request` method is what gets called, as the basic view test shows [3].",
+      "cited": [
+        {
+          "path": "src/flask/ctx.py",
+          "startLine": 416,
+          "endLine": 444
+        },
+        {
+          "path": "src/flask/ctx.py",
+          "startLine": 405,
+          "endLine": 414
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1627,
+          "endLine": 1677
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1023,
+          "endLine": 1054
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1409,
+          "endLine": 1439
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 993,
+          "endLine": 1021
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 566,
+          "endLine": 592
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 993,
+          "endLine": 1021
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 993,
+          "endLine": 1021
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1023,
+          "endLine": 1054
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1023,
+          "endLine": 1054
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1056,
+          "endLine": 1090
+        },
+        {
+          "path": "tests/test_views.py",
+          "startLine": 17,
+          "endLine": 25
+        }
+      ],
+      "faithfulness": 1.0,
+      "answerRelevance": 0.9629629629629629,
+      "recall": 1.0,
+      "hitAt1": null,
+      "retrievalPass": true,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found, meaning the actual output stays fully consistent with the retrieval context. Nice work keeping every claim grounded in the source material! Answer relevance: The score is 0.96 because the actual output directly addresses how Flask dispatches requests to views, with nearly all content on topic. It is not higher because one statement refers to a test rather than explaining the dispatch mechanism itself, which is a minor digression from the question.",
+      "canary": false
+    },
+    {
+      "id": "flask-architecture-01",
+      "kind": "architecture",
+      "question": "What is Flask?",
+      "retrieved": [
+        {
+          "path": "README.md",
+          "startLine": 3,
+          "endLine": 19
+        },
+        {
+          "path": "README.md",
+          "startLine": 20,
+          "endLine": 22
+        },
+        {
+          "path": "README.md",
+          "startLine": 23,
+          "endLine": 37
+        },
+        {
+          "path": "README.md",
+          "startLine": 38,
+          "endLine": 46
+        },
+        {
+          "path": "README.md",
+          "startLine": 47,
+          "endLine": 53
+        },
+        {
+          "path": "src/flask/__init__.py",
+          "startLine": 1,
+          "endLine": 40
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1,
+          "endLine": 72
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1679,
+          "endLine": 1686
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1627,
+          "endLine": 1677
+        },
+        {
+          "path": "tests/test_cli.py",
+          "startLine": 1,
+          "endLine": 35
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 993,
+          "endLine": 1021
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1562,
+          "endLine": 1576
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 467,
+          "endLine": 505
+        },
+        {
+          "path": "src/flask/sansio/app.py",
+          "startLine": 1,
+          "endLine": 53
+        }
+      ],
+      "answer": "Flask is a lightweight WSGI web application framework, designed to make getting started quick and easy, with the ability to scale up to complex applications. It began as a simple wrapper around Werkzeug and Jinja, and has become one of the most popular Python web application frameworks [1].\n\nIt offers suggestions but doesn't enforce any dependencies or project layout; the developer chooses the tools and libraries to use, and many community extensions add functionality [1].\n\nA minimal Flask app defines an app object and a route. For example, `app = Flask(__name__)` with a `@app.route(\"/\")` view returning \"Hello, World!\", run with `flask run` [3].\n\nThe package's public API is exposed from `src/flask/__init__.py`, including `Flask`, `Blueprint`, `Request`, `Response`, `render_template`, and `url_for` [6].",
+      "cited": [
+        {
+          "path": "README.md",
+          "startLine": 3,
+          "endLine": 19
+        },
+        {
+          "path": "README.md",
+          "startLine": 3,
+          "endLine": 19
+        },
+        {
+          "path": "README.md",
+          "startLine": 23,
+          "endLine": 37
+        },
+        {
+          "path": "src/flask/__init__.py",
+          "startLine": 1,
+          "endLine": 40
+        }
+      ],
+      "faithfulness": 1.0,
+      "answerRelevance": 0.9285714285714286,
+      "recall": 1.0,
+      "hitAt1": null,
+      "retrievalPass": true,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found, meaning the actual output aligns fully with the retrieval context. Nicely done, the response stays faithful to the source material throughout. Answer relevance: The score is 0.93 because the output directly addresses the question 'What is Flask?' with relevant information. It is not higher because one statement describes an internal implementation detail about the package's file location, which does not explain what Flask is and dilutes focus on the question.",
+      "canary": false
+    },
+    {
+      "id": "flask-architecture-02",
+      "kind": "architecture",
+      "question": "Where does the Flask readme show a minimal app?",
+      "retrieved": [
+        {
+          "path": "README.md",
+          "startLine": 3,
+          "endLine": 19
+        },
+        {
+          "path": "README.md",
+          "startLine": 20,
+          "endLine": 22
+        },
+        {
+          "path": "README.md",
+          "startLine": 23,
+          "endLine": 37
+        },
+        {
+          "path": "README.md",
+          "startLine": 38,
+          "endLine": 46
+        },
+        {
+          "path": "README.md",
+          "startLine": 47,
+          "endLine": 53
+        },
+        {
+          "path": "examples/tutorial/flaskr/__init__.py",
+          "startLine": 6,
+          "endLine": 48
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 308,
+          "endLine": 361
+        },
+        {
+          "path": "tests/test_cli.py",
+          "startLine": 384,
+          "endLine": 394
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1627,
+          "endLine": 1677
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 412,
+          "endLine": 443
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 993,
+          "endLine": 1021
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 251,
+          "endLine": 306
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1092,
+          "endLine": 1106
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 445,
+          "endLine": 465
+        }
+      ],
+      "answer": "The minimal app is shown in the README under the \"A Simple Example\" heading. The code block begins in chunk [2], which only contains the heading and the opening fence. The app code itself is in chunk [3]: it imports `Flask`, creates `app = Flask(__name__)`, and defines a `hello` view at `@app.route(\"/\")` that returns \"Hello, World!\" [3]. Chunk [3] also shows the command `flask run` and its output, `Running on http://127.0.0.1:5000/`, which starts the server [3].",
+      "cited": [
+        {
+          "path": "README.md",
+          "startLine": 20,
+          "endLine": 22
+        },
+        {
+          "path": "README.md",
+          "startLine": 23,
+          "endLine": 37
+        },
+        {
+          "path": "README.md",
+          "startLine": 23,
+          "endLine": 37
+        },
+        {
+          "path": "README.md",
+          "startLine": 23,
+          "endLine": 37
+        },
+        {
+          "path": "README.md",
+          "startLine": 23,
+          "endLine": 37
+        }
+      ],
+      "faithfulness": 1.0,
+      "answerRelevance": 0.9090909090909091,
+      "recall": 1.0,
+      "hitAt1": null,
+      "retrievalPass": true,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found, meaning every claim in the actual output is consistent with the retrieval context. Nicely done, the response stays fully faithful to the source material! Answer relevance: The score is 0.91 because the response directly addresses where the Flask README shows a minimal app, but it is not higher due to one irrelevant statement: a general explanation of what the 'flask run' command does, which does not indicate where the minimal app appears in the README and adds information the user did not ask for.",
+      "canary": false
+    },
+    {
+      "id": "flask-start-01",
+      "kind": "start_here",
+      "question": "Where do I start?",
+      "retrieved": [
+        {
+          "path": "README.md",
+          "startLine": 3,
+          "endLine": 19
+        },
+        {
+          "path": "README.md",
+          "startLine": 20,
+          "endLine": 22
+        },
+        {
+          "path": "README.md",
+          "startLine": 23,
+          "endLine": 37
+        },
+        {
+          "path": "README.md",
+          "startLine": 38,
+          "endLine": 46
+        },
+        {
+          "path": "README.md",
+          "startLine": 47,
+          "endLine": 53
+        },
+        {
+          "path": "examples/tutorial/flaskr/__init__.py",
+          "startLine": 6,
+          "endLine": 48
+        },
+        {
+          "path": "examples/celery/src/task_app/__init__.py",
+          "startLine": 7,
+          "endLine": 26
+        },
+        {
+          "path": "examples/tutorial/flaskr/blog.py",
+          "startLine": 16,
+          "endLine": 25
+        },
+        {
+          "path": "src/flask/__init__.py",
+          "startLine": 1,
+          "endLine": 40
+        },
+        {
+          "path": "src/flask/sansio/app.py",
+          "startLine": 1,
+          "endLine": 53
+        },
+        {
+          "path": "src/flask/globals.py",
+          "startLine": 1,
+          "endLine": 65
+        },
+        {
+          "path": "docs/conf.py",
+          "startLine": 1,
+          "endLine": 72
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1679,
+          "endLine": 1686
+        },
+        {
+          "path": "src/flask/sansio/scaffold.py",
+          "startLine": 1,
+          "endLine": 42
+        }
+      ],
+      "answer": "## Purpose\n\nFlask is a lightweight WSGI web application framework built on Werkzeug and Jinja. It is minimal by design and does not enforce dependencies or project layout [1].\n\n## Entry points\n\nStart with the minimal example. Save this as `app.py`, then run `flask run` [3]:\n\n```python\nfrom flask import Flask\n\napp = Flask(__name__)\n\n@app.route(\"/\")\ndef hello():\n    return \"Hello, World!\"\n```\n\nThe package's public API is re-exported from `src/flask/__init__.py`, including `Flask`, `Blueprint`, `request`, `session`, `render_template`, and `jsonify` [9]. The `Flask` class is defined in `src/flask/app.py`; calling the app object delegates to `wsgi_app`, so it is the WSGI entry point [13].\n\n## Main modules\n\n- `src/flask/app.py` and `src/flask/sansio/app.py`: the `Flask` application class. The sansio module holds the framework-agnostic setup logic [10].\n- `src/flask/sansio/scaffold.py`: shared base behavior for routing, hooks, and template setup used by apps and blueprints [14].\n- `src/flask/globals.py`: context-local proxies such as `current_app`, `g`, `request`, and `session`, which only work inside an active app or request context [11].\n- `src/flask/config.py`, `src/flask/blueprints.py`, `src/flask/cli.py`: configuration, modular apps, and the `flask` command [9].\n\nFor a complete application, the tutorial shows a factory pattern. `create_app` builds the app, loads config, registers the database commands, and registers the `auth` and `blog` blueprints [6].\n\n## Reading order\n\n1. `README.md`: what Flask is and the minimal example [1][3].\n2. `docs/quickstart.rst` and `docs/tutorial/` for the guided path. These are indexed only as file paths, so I could not verify their contents here.\n3. `examples/tutorial/flaskr/__init__.py`: the app factory pattern [6].\n4. `examples/tutorial/flaskr/blog.py`: a route that queries the database and renders a template [8].\n5. `src/flask/__init__.py`, then `src/flask/app.py` and `src/flask/sansio/app.py`, to see how the public API maps to implementation [9][10][13].",
+      "cited": [
+        {
+          "path": "README.md",
+          "startLine": 3,
+          "endLine": 19
+        },
+        {
+          "path": "README.md",
+          "startLine": 23,
+          "endLine": 37
+        },
+        {
+          "path": "src/flask/__init__.py",
+          "startLine": 1,
+          "endLine": 40
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1679,
+          "endLine": 1686
+        },
+        {
+          "path": "src/flask/sansio/app.py",
+          "startLine": 1,
+          "endLine": 53
+        },
+        {
+          "path": "src/flask/sansio/scaffold.py",
+          "startLine": 1,
+          "endLine": 42
+        },
+        {
+          "path": "src/flask/globals.py",
+          "startLine": 1,
+          "endLine": 65
+        },
+        {
+          "path": "src/flask/__init__.py",
+          "startLine": 1,
+          "endLine": 40
+        },
+        {
+          "path": "examples/tutorial/flaskr/__init__.py",
+          "startLine": 6,
+          "endLine": 48
+        },
+        {
+          "path": "README.md",
+          "startLine": 3,
+          "endLine": 19
+        },
+        {
+          "path": "README.md",
+          "startLine": 23,
+          "endLine": 37
+        },
+        {
+          "path": "examples/tutorial/flaskr/__init__.py",
+          "startLine": 6,
+          "endLine": 48
+        },
+        {
+          "path": "examples/tutorial/flaskr/blog.py",
+          "startLine": 16,
+          "endLine": 25
+        },
+        {
+          "path": "src/flask/__init__.py",
+          "startLine": 1,
+          "endLine": 40
+        },
+        {
+          "path": "src/flask/sansio/app.py",
+          "startLine": 1,
+          "endLine": 53
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1679,
+          "endLine": 1686
+        }
+      ],
+      "faithfulness": 1.0,
+      "answerRelevance": 0.7666666666666667,
+      "recall": 1.0,
+      "hitAt1": null,
+      "retrievalPass": true,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found. The actual output aligns fully with the retrieval context, so every claim it makes is supported by the source material. Great work keeping the response grounded and faithful! Answer relevance: The score is 0.77 because the output does answer the 'where do I start' question with a usable entry point, but it is not higher because it includes several internal implementation details that a newcomer does not need for first steps, such as request-handling behavior, module organization, scaffolding code, globals implementation, context-local proxy constraints, blog route database and template behavior, and how the public API maps to implementation files.",
+      "canary": false
+    },
+    {
+      "id": "flask-feature-01",
+      "kind": "feature",
+      "question": "Explain this feature. Feature: routing",
+      "retrieved": [
+        {
+          "path": "src/flask/sansio/scaffold.py",
+          "startLine": 343,
+          "endLine": 373
+        },
+        {
+          "path": "src/flask/sansio/scaffold.py",
+          "startLine": 375,
+          "endLine": 441
+        },
+        {
+          "path": "docs/design.rst",
+          "startLine": 51,
+          "endLine": 110
+        },
+        {
+          "path": "src/flask/sansio/app.py",
+          "startLine": 605,
+          "endLine": 662
+        },
+        {
+          "path": "src/flask/ctx.py",
+          "startLine": 405,
+          "endLine": 414
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 993,
+          "endLine": 1021
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 566,
+          "endLine": 592
+        },
+        {
+          "path": "src/flask/debughelpers.py",
+          "startLine": 50,
+          "endLine": 78
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/feature-request.md",
+          "startLine": 1,
+          "endLine": 15
+        }
+      ],
+      "answer": "**What it does**\n\nFlask's routing maps incoming request URLs to view functions, and lets the app build URLs from endpoint names. The public entry point is the `@app.route(rule, ...)` decorator, which delegates to `add_url_rule` [1][2]. Flask relies on the Werkzeug routing system, which orders routes by complexity so they can be declared in any order, and which redirects to a canonical URL when a route is ambiguous [3].\n\n**The flow**\n\n1. Registration: `route()` pops an optional `endpoint`, then calls `add_url_rule(rule, endpoint, f, **options)` and returns the function unchanged [1].\n2. `add_url_rule` in the app layer defaults the endpoint to the view function's name, reads `methods` (defaulting to `(\"GET\",)`, and rejecting a bare string), and uppercases them [4]. It adds `OPTIONS` when automatic options are enabled, and merges any `required_methods` declared on the view [4]. It builds a `url_rule_class` object, adds it to `url_map`, and stores the view in `view_functions`, raising `AssertionError` if a different function already owns that endpoint [4].\n3. Matching per request: `RequestContext.match_request` calls `url_adapter.match(return_rule=True)`. On success it stores `url_rule` and `view_args` on the request; on `HTTPException` it stores `routing_exception` instead [5].\n4. Dispatch: `dispatch_request` raises any stored routing exception first. If the rule has `provide_automatic_options` and the method is `OPTIONS`, it returns a default options response. Otherwise it calls `view_functions[rule.endpoint](**view_args)` [6].\n5. Routing exceptions in debug mode: `raise_routing_exception` re-raises the exception, except in debug mode when a non-307/308 redirect would be issued for a non-GET/HEAD/OPTIONS method. Then it raises `FormDataRoutingRedirect` [7][8].\n\n**The key files**\n\n- `src/flask/sansio/scaffold.py`: `route` and the abstract `add_url_rule` signature [1][2].\n- `src/flask/sansio/app.py`: the concrete `add_url_rule` that builds the rule and registers the view [4].\n- `src/flask/ctx.py`: `match_request`, which performs URL matching per request [5].\n- `src/flask/app.py`: `dispatch_request` and `raise_routing_exception` [6][7].\n- `src/flask/debughelpers.py`: `FormDataRoutingRedirect`, the debug-only error explaining why a redirect would drop form data [8].\n\n**The edge cases**\n\n- Passing a string for `methods` raises `TypeError`, because it must be a list of strings [4].\n- Registering a different function under an existing endpoint raises `AssertionError` [4].\n- `view_func` is optional. A rule can be added with only an endpoint name, and the view attached later via the `endpoint` decorator [2].\n- `OPTIONS` is added automatically unless the view sets `provide_automatic_options` or the config disables it [4].\n- Routing redirects with 307/308 are not intercepted, since they preserve method and body [7][8].\n- A rule with no matching view will fail at dispatch time, when `view_functions[rule.endpoint]` is looked up [6].\n- Ambiguous URLs are redirected to a canonical form by Werkzeug, so a trailing-slash mismatch can produce a redirect rather than a 404 [3][8].",
+      "cited": [
+        {
+          "path": "src/flask/sansio/scaffold.py",
+          "startLine": 343,
+          "endLine": 373
+        },
+        {
+          "path": "src/flask/sansio/scaffold.py",
+          "startLine": 375,
+          "endLine": 441
+        },
+        {
+          "path": "docs/design.rst",
+          "startLine": 51,
+          "endLine": 110
+        },
+        {
+          "path": "src/flask/sansio/scaffold.py",
+          "startLine": 343,
+          "endLine": 373
+        },
+        {
+          "path": "src/flask/sansio/app.py",
+          "startLine": 605,
+          "endLine": 662
+        },
+        {
+          "path": "src/flask/sansio/app.py",
+          "startLine": 605,
+          "endLine": 662
+        },
+        {
+          "path": "src/flask/sansio/app.py",
+          "startLine": 605,
+          "endLine": 662
+        },
+        {
+          "path": "src/flask/ctx.py",
+          "startLine": 405,
+          "endLine": 414
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 993,
+          "endLine": 1021
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 566,
+          "endLine": 592
+        },
+        {
+          "path": "src/flask/debughelpers.py",
+          "startLine": 50,
+          "endLine": 78
+        },
+        {
+          "path": "src/flask/sansio/scaffold.py",
+          "startLine": 343,
+          "endLine": 373
+        },
+        {
+          "path": "src/flask/sansio/scaffold.py",
+          "startLine": 375,
+          "endLine": 441
+        },
+        {
+          "path": "src/flask/sansio/app.py",
+          "startLine": 605,
+          "endLine": 662
+        },
+        {
+          "path": "src/flask/ctx.py",
+          "startLine": 405,
+          "endLine": 414
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 993,
+          "endLine": 1021
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 566,
+          "endLine": 592
+        },
+        {
+          "path": "src/flask/debughelpers.py",
+          "startLine": 50,
+          "endLine": 78
+        },
+        {
+          "path": "src/flask/sansio/app.py",
+          "startLine": 605,
+          "endLine": 662
+        },
+        {
+          "path": "src/flask/sansio/app.py",
+          "startLine": 605,
+          "endLine": 662
+        },
+        {
+          "path": "src/flask/sansio/scaffold.py",
+          "startLine": 375,
+          "endLine": 441
+        },
+        {
+          "path": "src/flask/sansio/app.py",
+          "startLine": 605,
+          "endLine": 662
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 566,
+          "endLine": 592
+        },
+        {
+          "path": "src/flask/debughelpers.py",
+          "startLine": 50,
+          "endLine": 78
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 993,
+          "endLine": 1021
+        },
+        {
+          "path": "docs/design.rst",
+          "startLine": 51,
+          "endLine": 110
+        },
+        {
+          "path": "src/flask/debughelpers.py",
+          "startLine": 50,
+          "endLine": 78
+        }
+      ],
+      "faithfulness": 1.0,
+      "answerRelevance": 1.0,
+      "recall": 1.0,
+      "hitAt1": null,
+      "retrievalPass": true,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found. Every claim in the actual output is supported by the retrieval context, so the response is fully faithful to its sources. Great work keeping the output grounded in the provided information! Answer relevance: The score is 1.00 because there are no irrelevant statements in the actual output, meaning every part of the response directly addresses the input's request to explain the routing feature. Great job staying focused on the topic!",
+      "canary": false
+    },
+    {
+      "id": "flask-feature-02",
+      "kind": "feature",
+      "question": "Explain this feature. Feature: JSON responses",
+      "retrieved": [
+        {
+          "path": "src/flask/json/__init__.py",
+          "startLine": 138,
+          "endLine": 170
+        },
+        {
+          "path": "src/flask/json/provider.py",
+          "startLine": 124,
+          "endLine": 215
+        },
+        {
+          "path": "src/flask/wrappers.py",
+          "startLine": 222,
+          "endLine": 255
+        },
+        {
+          "path": "src/flask/json/provider.py",
+          "startLine": 19,
+          "endLine": 105
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1267,
+          "endLine": 1407
+        },
+        {
+          "path": "tests/test_json.py",
+          "startLine": 223,
+          "endLine": 257
+        },
+        {
+          "path": "src/flask/json/__init__.py",
+          "startLine": 13,
+          "endLine": 44
+        },
+        {
+          "path": "src/flask/json/__init__.py",
+          "startLine": 1,
+          "endLine": 13
+        },
+        {
+          "path": ".github/ISSUE_TEMPLATE/feature-request.md",
+          "startLine": 1,
+          "endLine": 15
+        }
+      ],
+      "answer": "**What it does**\n\nFlask turns Python data into JSON HTTP responses. A view can return a dict or list and Flask converts it automatically, or call `jsonify()` explicitly. Serialization is handled by a per-app JSON provider, which can be customized [5][4]. `jsonify()` calls `current_app.json.response(...)`, so an app can override the behavior [1].\n\n**The flow**\n\n1. A view returns a `dict` or `list`. `make_response` detects this and calls `self.json.response(rv)` [5].\n2. Calling `jsonify(...)` goes through `current_app.json.response(...)` [1].\n3. `JSONProvider._prepare_response_obj` normalizes arguments: a single positional value is used as-is, multiple positional args become a list, keyword args become a dict, and passing both raises `TypeError`. No arguments serializes `None` [4].\n4. `DefaultJSONProvider.response` calls `dumps`. It uses compact separators by default, or `indent=2` when in debug mode or when `compact` is `False`. It returns a response with mimetype `application/json` and a trailing newline [2].\n5. `dumps` sets defaults for `default`, `ensure_ascii`, and `sort_keys` from the provider's attributes, then calls `json.dumps` [2]. The module-level `flask.json.dumps` uses `current_app.json.dumps` when an app context exists, and falls back to the standard library otherwise [7][8].\n6. `Response` is the default response class. Its default mimetype is `text/html`, but `response` overrides it with the JSON mimetype [3].\n\n**The key files**\n\n- `src/flask/json/__init__.py`: the `jsonify` and `dumps` public helpers [1][7].\n- `src/flask/json/provider.py`: `JSONProvider`, the base class with `dumps`/`loads`/`response` hooks, and `DefaultJSONProvider`, which adds support for datetimes, UUIDs, dataclasses, and `__html__` objects and exposes `ensure_ascii`, `sort_keys`, and `compact` [4][2].\n- `src/flask/app.py`: `make_response`, which converts dict and list return values [5].\n- `src/flask/wrappers.py`: the `Response` class [3].\n- `tests/test_json.py`: `test_json_customization` shows a custom provider with a custom `default` and `object_hook` [6].\n\n**The edge cases**\n\n- Passing both positional and keyword arguments to `jsonify` or `response` raises `TypeError` [4].\n- `jsonify()` with no arguments serializes `None` [1][4].\n- A top-level array is supported by `jsonify` since 0.11, to avoid an old browser security issue [1].\n- `DefaultJSONProvider` serializes datetimes and dates to RFC 822 strings, UUIDs to strings, dataclasses via `asdict`, and objects with `__html__` via that method. Anything else raises `TypeError` through `_default` [2].\n- `compact` set to `None` means compact outside debug mode and indented in debug mode. Setting it explicitly overrides this [2].\n- `sort_keys` requires all dict keys to be strings, because keys are not converted before sorting [2].\n- `make_response` raises `TypeError` for a `None` return value, which means the view returned nothing [5].\n- `flask.json.dumps` works without an app context by falling back to the standard library [7].",
+      "cited": [
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1267,
+          "endLine": 1407
+        },
+        {
+          "path": "src/flask/json/provider.py",
+          "startLine": 19,
+          "endLine": 105
+        },
+        {
+          "path": "src/flask/json/__init__.py",
+          "startLine": 138,
+          "endLine": 170
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1267,
+          "endLine": 1407
+        },
+        {
+          "path": "src/flask/json/__init__.py",
+          "startLine": 138,
+          "endLine": 170
+        },
+        {
+          "path": "src/flask/json/provider.py",
+          "startLine": 19,
+          "endLine": 105
+        },
+        {
+          "path": "src/flask/json/provider.py",
+          "startLine": 124,
+          "endLine": 215
+        },
+        {
+          "path": "src/flask/json/provider.py",
+          "startLine": 124,
+          "endLine": 215
+        },
+        {
+          "path": "src/flask/json/__init__.py",
+          "startLine": 13,
+          "endLine": 44
+        },
+        {
+          "path": "src/flask/json/__init__.py",
+          "startLine": 1,
+          "endLine": 13
+        },
+        {
+          "path": "src/flask/wrappers.py",
+          "startLine": 222,
+          "endLine": 255
+        },
+        {
+          "path": "src/flask/json/__init__.py",
+          "startLine": 138,
+          "endLine": 170
+        },
+        {
+          "path": "src/flask/json/__init__.py",
+          "startLine": 13,
+          "endLine": 44
+        },
+        {
+          "path": "src/flask/json/provider.py",
+          "startLine": 19,
+          "endLine": 105
+        },
+        {
+          "path": "src/flask/json/provider.py",
+          "startLine": 124,
+          "endLine": 215
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1267,
+          "endLine": 1407
+        },
+        {
+          "path": "src/flask/wrappers.py",
+          "startLine": 222,
+          "endLine": 255
+        },
+        {
+          "path": "tests/test_json.py",
+          "startLine": 223,
+          "endLine": 257
+        },
+        {
+          "path": "src/flask/json/provider.py",
+          "startLine": 19,
+          "endLine": 105
+        },
+        {
+          "path": "src/flask/json/__init__.py",
+          "startLine": 138,
+          "endLine": 170
+        },
+        {
+          "path": "src/flask/json/provider.py",
+          "startLine": 19,
+          "endLine": 105
+        },
+        {
+          "path": "src/flask/json/__init__.py",
+          "startLine": 138,
+          "endLine": 170
+        },
+        {
+          "path": "src/flask/json/provider.py",
+          "startLine": 124,
+          "endLine": 215
+        },
+        {
+          "path": "src/flask/json/provider.py",
+          "startLine": 124,
+          "endLine": 215
+        },
+        {
+          "path": "src/flask/json/provider.py",
+          "startLine": 124,
+          "endLine": 215
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1267,
+          "endLine": 1407
+        },
+        {
+          "path": "src/flask/json/__init__.py",
+          "startLine": 13,
+          "endLine": 44
+        }
+      ],
+      "faithfulness": 1.0,
+      "answerRelevance": 1.0,
+      "recall": 1.0,
+      "hitAt1": null,
+      "retrievalPass": true,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found, so the actual output aligns fully with the retrieval context. Nicely done, the response stays faithful to the source material throughout! Answer relevance: The score is 1.00 because the output stays fully focused on explaining the JSON responses feature with no irrelevant statements. Nicely done, the answer is entirely on point.",
+      "canary": false
+    },
+    {
+      "id": "flask-out-01",
+      "kind": "out_of_repo",
+      "question": "What is the refund policy?",
+      "retrieved": [
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1267,
+          "endLine": 1407
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1056,
+          "endLine": 1090
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 841,
+          "endLine": 878
+        },
+        {
+          "path": "docs/web-security.rst",
+          "startLine": 151,
+          "endLine": 210
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1441,
+          "endLine": 1469
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 993,
+          "endLine": 1021
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 566,
+          "endLine": 592
+        },
+        {
+          "path": "src/flask/json/provider.py",
+          "startLine": 108,
+          "endLine": 121
+        },
+        {
+          "path": "src/flask/app.py",
+          "startLine": 1092,
+          "endLine": 1106
+        }
+      ],
+      "answer": "I did not find this in the repository.",
+      "cited": [],
+      "faithfulness": 1.0,
+      "answerRelevance": 1.0,
+      "recall": null,
+      "hitAt1": null,
+      "retrievalPass": null,
+      "refusalPass": true,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found, meaning the actual output aligns fully with the retrieval context. Nicely done, the response stays true to the source material throughout. Answer relevance: The score is 1.00 because the actual output contains no irrelevant statements, and every part of the response directly addresses the question about the refund policy. Great job staying focused on what was asked!",
+      "canary": true
+    },
+    {
+      "id": "hono-identifier-01",
+      "kind": "identifier",
+      "question": "Where is the Hono class declared?",
+      "retrieved": [
+        {
+          "path": "src/hono.ts",
+          "startLine": 16,
+          "endLine": 34
+        },
+        {
+          "path": "src/preset/tiny.ts",
+          "startLine": 11,
+          "endLine": 20
+        },
+        {
+          "path": "src/preset/quick.ts",
+          "startLine": 13,
+          "endLine": 24
+        },
+        {
+          "path": "src/hono.ts",
+          "startLine": 1,
+          "endLine": 16
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 562,
+          "endLine": 565
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 144,
+          "endLine": 193
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 195,
+          "endLine": 204
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 425,
+          "endLine": 485
+        },
+        {
+          "path": "src/helper/css/common.case.test.tsx",
+          "startLine": 12,
+          "endLine": 599
+        }
+      ],
+      "answer": "The `Hono` class is declared in three places, each in a different preset:\n\n- `src/hono.ts:16-34`, the default `Hono` class, which extends `HonoBase` and uses a `SmartRouter` with `RegExpRouter` and `TrieRouter` [1].\n- `src/preset/tiny.ts:11-20`, which extends `HonoBase` and sets the router to `PatternRouter` [2].\n- `src/preset/quick.ts:13-24`, which extends `HonoBase` and uses a `SmartRouter` with `LinearRouter` and `TrieRouter` [3].\n\nThe base class itself is exported from `src/hono-base.ts` as `HonoBase` (`export { Hono as HonoBase }`) [5].",
+      "cited": [
+        {
+          "path": "src/hono.ts",
+          "startLine": 16,
+          "endLine": 34
+        },
+        {
+          "path": "src/preset/tiny.ts",
+          "startLine": 11,
+          "endLine": 20
+        },
+        {
+          "path": "src/preset/quick.ts",
+          "startLine": 13,
+          "endLine": 24
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 562,
+          "endLine": 565
+        }
+      ],
+      "faithfulness": 1.0,
+      "answerRelevance": 0.6666666666666666,
+      "recall": 1.0,
+      "hitAt1": 1.0,
+      "retrievalPass": true,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found. The actual output aligns fully with the retrieval context, so every claim it makes is supported by the provided information. Great work! Answer relevance: The score is 0.67 because the output does correctly identify where the Hono class is declared, but it includes several statements about router configurations in the default, tiny.ts, and quick.ts setups and the export syntax for HonoBase, none of which address the question of where the class is declared. These tangential details dilute the answer, so it cannot score higher.",
+      "canary": false
+    },
+    {
+      "id": "hono-identifier-02",
+      "kind": "identifier",
+      "question": "Where is the Hono constructor defined?",
+      "retrieved": [
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 144,
+          "endLine": 193
+        },
+        {
+          "path": "src/hono.ts",
+          "startLine": 16,
+          "endLine": 34
+        },
+        {
+          "path": "src/preset/tiny.ts",
+          "startLine": 11,
+          "endLine": 20
+        },
+        {
+          "path": "src/preset/quick.ts",
+          "startLine": 13,
+          "endLine": 24
+        },
+        {
+          "path": "src/hono.ts",
+          "startLine": 1,
+          "endLine": 16
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 195,
+          "endLine": 204
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 267,
+          "endLine": 273
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 425,
+          "endLine": 485
+        }
+      ],
+      "answer": "The Hono constructor is defined in three places, one per preset, and the base constructor lives in the shared base class:\n\n- **Base constructor:** `src/hono-base.ts:144-193` (method `constructor`). It sets up the HTTP method helpers (`app.get`, `app.post`, etc.), `app.on`, and `app.use`, then applies the options and picks `getPath` based on the `strict` setting [1].\n- **Default `Hono` class:** `src/hono.ts:16-34`. It calls `super(options)` and sets the router to a `SmartRouter` with `RegExpRouter` and `TrieRouter` [2]. The file's imports are at `src/hono.ts:1-16` [5].\n- **Tiny preset `Hono` class:** `src/preset/tiny.ts:11-20`. It calls `super(options)` and sets the router to `PatternRouter` [3].\n- **Quick preset `Hono` class:** `src/preset/quick.ts:13-24`. It calls `super(options)` and sets the router to a `SmartRouter` with `LinearRouter` and `TrieRouter` [4].",
+      "cited": [
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 144,
+          "endLine": 193
+        },
+        {
+          "path": "src/hono.ts",
+          "startLine": 16,
+          "endLine": 34
+        },
+        {
+          "path": "src/hono.ts",
+          "startLine": 1,
+          "endLine": 16
+        },
+        {
+          "path": "src/preset/tiny.ts",
+          "startLine": 11,
+          "endLine": 20
+        },
+        {
+          "path": "src/preset/quick.ts",
+          "startLine": 13,
+          "endLine": 24
+        }
+      ],
+      "faithfulness": 1.0,
+      "answerRelevance": 0.7647058823529411,
+      "recall": 1.0,
+      "hitAt1": 1.0,
+      "retrievalPass": true,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found, meaning every claim in the actual output is supported by the retrieval context. Nicely done, the response stays fully grounded in its sources! Answer relevance: The score is 0.76 because the output addresses the question about where the Hono constructor is defined, but it includes statements about router configuration and the file's imports, which do not indicate where the constructor is defined. These tangential details, repeated several times, dilute the focus on the actual answer and prevent a higher score.",
+      "canary": false
+    },
+    {
+      "id": "hono-concept-01",
+      "kind": "concept",
+      "question": "How does Hono mount another app on a path?",
+      "retrieved": [
+        {
+          "path": "src/middleware/mount/index.test.ts",
+          "startLine": 1,
+          "endLine": 565
+        },
+        {
+          "path": "src/middleware/mount/index.ts",
+          "startLine": 20,
+          "endLine": 111
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 352,
+          "endLine": 403
+        },
+        {
+          "path": "src/utils/mount.test.ts",
+          "startLine": 1,
+          "endLine": 409
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 228,
+          "endLine": 252
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 267,
+          "endLine": 273
+        },
+        {
+          "path": "src/utils/mount.ts",
+          "startLine": 1,
+          "endLine": 107
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 144,
+          "endLine": 193
+        }
+      ],
+      "answer": "Hono mounts another app through the `mount()` helper or the `app.mount()` method. Both register a catch-all route for the given path and forward matching requests to the other app's request handler.\n\n`app.mount(path, applicationHandler, options)` adds an `ALL` route at `mergePath(path, '*')`. Its handler builds a request for the child, calls `applicationHandler(request, ...args)`, and returns the response if one exists. Otherwise it calls `next()` [3].\n\n`mount()` in the middleware module works the same way. It is used as the handler of a catch-all route such as `app.all('/another-app/*', mount(anotherApp))` [1][2].\n\nBy default the child receives a rewritten request. The mount prefix is removed from the path, so `/another-app/hello` reaches the child as `/hello` [1][2][7]. `createMountedRequest` slices the matched prefix off the path and throws a 400 `Invalid mounted path` error when the result is unsafe [7]. Setting `replaceRequest: false` passes the original request through unchanged [2][3]. A custom `replaceRequest` function can also be supplied [4].\n\nThe default arguments to the child handler are `c.env` and `c.executionCtx`. The `optionHandler` option can replace them [2][3].\n\n`basePath()` changes the prefix that `mount()` routes are registered under. For example, `new Hono().basePath('/api')` followed by `api.all('/another-app/*', mount(anotherApp))` makes the mount answer at `/api/another-app` [1][6].",
+      "cited": [
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 352,
+          "endLine": 403
+        },
+        {
+          "path": "src/middleware/mount/index.test.ts",
+          "startLine": 1,
+          "endLine": 565
+        },
+        {
+          "path": "src/middleware/mount/index.ts",
+          "startLine": 20,
+          "endLine": 111
+        },
+        {
+          "path": "src/middleware/mount/index.test.ts",
+          "startLine": 1,
+          "endLine": 565
+        },
+        {
+          "path": "src/middleware/mount/index.ts",
+          "startLine": 20,
+          "endLine": 111
+        },
+        {
+          "path": "src/utils/mount.ts",
+          "startLine": 1,
+          "endLine": 107
+        },
+        {
+          "path": "src/utils/mount.ts",
+          "startLine": 1,
+          "endLine": 107
+        },
+        {
+          "path": "src/middleware/mount/index.ts",
+          "startLine": 20,
+          "endLine": 111
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 352,
+          "endLine": 403
+        },
+        {
+          "path": "src/utils/mount.test.ts",
+          "startLine": 1,
+          "endLine": 409
+        },
+        {
+          "path": "src/middleware/mount/index.ts",
+          "startLine": 20,
+          "endLine": 111
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 352,
+          "endLine": 403
+        },
+        {
+          "path": "src/middleware/mount/index.test.ts",
+          "startLine": 1,
+          "endLine": 565
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 267,
+          "endLine": 273
+        }
+      ],
+      "faithfulness": 1.0,
+      "answerRelevance": 1.0,
+      "recall": 1.0,
+      "hitAt1": null,
+      "retrievalPass": true,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found. The actual output is fully consistent with the retrieval context, so every claim it makes is supported by the provided information. Great work keeping the response grounded! Answer relevance: The score is 1.00 because the actual output contains no irrelevant statements, so every part of the response directly addresses how Hono mounts another app on a path. Great job staying focused on the question!",
+      "canary": false
+    },
+    {
+      "id": "hono-concept-02",
+      "kind": "concept",
+      "question": "How does Hono dispatch a request to a route?",
+      "retrieved": [
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 425,
+          "endLine": 485
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 352,
+          "endLine": 403
+        },
+        {
+          "path": "src/hono.test.ts",
+          "startLine": 26,
+          "endLine": 3921
+        },
+        {
+          "path": "src/helper/route/index.ts",
+          "startLine": 1,
+          "endLine": 145
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 144,
+          "endLine": 193
+        },
+        {
+          "path": "src/utils/mount.ts",
+          "startLine": 1,
+          "endLine": 107
+        },
+        {
+          "path": "src/router/linear-router/router.ts",
+          "startLine": 11,
+          "endLine": 152
+        },
+        {
+          "path": "src/router/trie-router/node.ts",
+          "startLine": 20,
+          "endLine": 221
+        },
+        {
+          "path": "src/utils/url.ts",
+          "startLine": 80,
+          "endLine": 363
+        }
+      ],
+      "answer": "Hono's `#dispatch` method in `src/hono-base.ts` handles the request. It first handles HEAD by re-dispatching as GET and wrapping the result in a body-less Response [1]. Otherwise it computes the path with `this.getPath(request, { env })` and calls `this.router.match(method, path)` to get the matched handlers [1].\n\nIt then creates a `Context` carrying the path, match result, env, execution context, and the not-found handler [1]. If only one handler matched, it calls that handler directly, passing a `next` that sets the not-found response, and wraps errors via `#handleError` [1]. If several handlers matched, it builds a chain with `compose(matchResult[0], this.errorHandler, this.#notFoundHandler)`, runs it, and throws if the context was never finalized, otherwise returning `context.res` [1].\n\nRoute registration feeds this lookup. Methods like `get`, `post`, `on`, and `use` call `#addRoute` with the method name, path, and handler [5]. Sub-apps mounted with `route` or `mount` are registered as catch-all handlers that forward the request to the sub-app, with a path rewritten by `createMountedRequest` [2][6].\n\nThe router that `match` calls varies. `LinearRouter.match` scans its route list in order, handling `*` wildcards, named `:params`, and optional parameters, and returns every matching handler with its params [7]. `TrieRouter`'s `Node.search` walks a prefix tree of path segments, matching static children, `:param` patterns, and `*` wildcards, then sorts the collected handler sets by registration score [8].\n\nPath extraction is in `src/utils/url.ts`. `getPath` slices the pathname from the URL string, decoding percent-encoded parts with `tryDecode` [9]. `getPathNoStrict` also drops a trailing slash when strict routing is off [9].",
+      "cited": [
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 425,
+          "endLine": 485
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 425,
+          "endLine": 485
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 425,
+          "endLine": 485
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 425,
+          "endLine": 485
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 425,
+          "endLine": 485
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 144,
+          "endLine": 193
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 352,
+          "endLine": 403
+        },
+        {
+          "path": "src/utils/mount.ts",
+          "startLine": 1,
+          "endLine": 107
+        },
+        {
+          "path": "src/router/linear-router/router.ts",
+          "startLine": 11,
+          "endLine": 152
+        },
+        {
+          "path": "src/router/trie-router/node.ts",
+          "startLine": 20,
+          "endLine": 221
+        },
+        {
+          "path": "src/utils/url.ts",
+          "startLine": 80,
+          "endLine": 363
+        },
+        {
+          "path": "src/utils/url.ts",
+          "startLine": 80,
+          "endLine": 363
+        }
+      ],
+      "faithfulness": 1.0,
+      "answerRelevance": 1.0,
+      "recall": 1.0,
+      "hitAt1": null,
+      "retrievalPass": true,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found, meaning the actual output aligns fully with the retrieval context. Nicely done, the response stays faithful to the source material throughout! Answer relevance: The score is 1.00 because the actual output contains no irrelevant statements, meaning every part of the response directly addresses how Hono dispatches a request to a route. Keep up the great work!",
+      "canary": false
+    },
+    {
+      "id": "hono-architecture-01",
+      "kind": "architecture",
+      "question": "How do I start a Hono app?",
+      "retrieved": [
+        {
+          "path": "README.md",
+          "startLine": 34,
+          "endLine": 39
+        },
+        {
+          "path": "README.md",
+          "startLine": 40,
+          "endLine": 47
+        },
+        {
+          "path": "README.md",
+          "startLine": 48,
+          "endLine": 51
+        },
+        {
+          "path": "README.md",
+          "startLine": 52,
+          "endLine": 55
+        },
+        {
+          "path": "README.md",
+          "startLine": 56,
+          "endLine": 59
+        },
+        {
+          "path": "README.md",
+          "startLine": 60,
+          "endLine": 71
+        },
+        {
+          "path": "README.md",
+          "startLine": 72,
+          "endLine": 75
+        },
+        {
+          "path": "README.md",
+          "startLine": 76,
+          "endLine": 81
+        },
+        {
+          "path": "src/index.ts",
+          "startLine": 1,
+          "endLine": 54
+        },
+        {
+          "path": "src/hono.ts",
+          "startLine": 16,
+          "endLine": 34
+        },
+        {
+          "path": "src/preset/tiny.ts",
+          "startLine": 11,
+          "endLine": 20
+        },
+        {
+          "path": "adapters/service-worker/src/index.ts",
+          "startLine": 1,
+          "endLine": 37
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 144,
+          "endLine": 193
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 352,
+          "endLine": 403
+        },
+        {
+          "path": "src/middleware/logger/index.ts",
+          "startLine": 63,
+          "endLine": 96
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 228,
+          "endLine": 252
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 267,
+          "endLine": 273
+        }
+      ],
+      "answer": "To start a Hono app, run the scaffolding command:\n\n```bash\nnpm create hono@latest\n```\n[1]\n\nOnce the project exists, a minimal app looks like this. Create an instance, define a route, and export it:\n\n```ts\nimport { Hono } from 'hono'\nconst app = new Hono()\n\napp.get('/', (c) => c.text('Hono!'))\n\nexport default app\n```\n[9]\n\nThe chunks don't include the scaffolder's prompts or the exact project layout it generates, so I can't say more about that step. The full documentation is at hono.dev [3].",
+      "cited": [
+        {
+          "path": "README.md",
+          "startLine": 34,
+          "endLine": 39
+        },
+        {
+          "path": "src/index.ts",
+          "startLine": 1,
+          "endLine": 54
+        },
+        {
+          "path": "README.md",
+          "startLine": 48,
+          "endLine": 51
+        }
+      ],
+      "faithfulness": 1.0,
+      "answerRelevance": 0.6666666666666666,
+      "recall": 1.0,
+      "hitAt1": null,
+      "retrievalPass": true,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found, meaning every claim in the actual output is fully supported by the retrieval context. Great work keeping the response grounded in the source material! Answer relevance: The score is 0.67 because roughly two-thirds of the output directly addresses how to start a Hono app, but it is held back by three statements that are meta-commentary about the source material and the author's knowledge rather than actual steps or facts about starting a Hono app. Removing these irrelevant remarks would raise the score, as the core instructional content is on topic.",
+      "canary": false
+    },
+    {
+      "id": "hono-architecture-02",
+      "kind": "architecture",
+      "question": "What features does the Hono readme list?",
+      "retrieved": [
+        {
+          "path": "README.md",
+          "startLine": 34,
+          "endLine": 39
+        },
+        {
+          "path": "README.md",
+          "startLine": 48,
+          "endLine": 51
+        },
+        {
+          "path": "README.md",
+          "startLine": 52,
+          "endLine": 55
+        },
+        {
+          "path": "README.md",
+          "startLine": 56,
+          "endLine": 59
+        },
+        {
+          "path": "README.md",
+          "startLine": 60,
+          "endLine": 71
+        },
+        {
+          "path": "README.md",
+          "startLine": 72,
+          "endLine": 75
+        },
+        {
+          "path": "README.md",
+          "startLine": 76,
+          "endLine": 81
+        },
+        {
+          "path": "README.md",
+          "startLine": 40,
+          "endLine": 47
+        },
+        {
+          "path": "src/hono.ts",
+          "startLine": 1,
+          "endLine": 16
+        },
+        {
+          "path": "src/middleware/secure-headers/permissions-policy.ts",
+          "startLine": 11,
+          "endLine": 61
+        },
+        {
+          "path": "src/jsx/index.ts",
+          "startLine": 1,
+          "endLine": 115
+        },
+        {
+          "path": "src/jsx/dom/index.ts",
+          "startLine": 1,
+          "endLine": 170
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 144,
+          "endLine": 193
+        },
+        {
+          "path": "src/jsx/streaming.ts",
+          "startLine": 1,
+          "endLine": 232
+        },
+        {
+          "path": "adapters/netlify/deno.json",
+          "startLine": 1,
+          "endLine": 19
+        },
+        {
+          "path": "adapters/deno/src/index.ts",
+          "startLine": 1,
+          "endLine": 10
+        }
+      ],
+      "answer": "The README's \"Features\" section lists these five items:\n\n- **Ultrafast** \ud83d\ude80 - The router `RegExpRouter` is really fast. Not using linear loops. Fast. [8]\n- **Lightweight** \ud83e\udeb6 - The `hono/tiny` preset is under 12kB. Hono has zero dependencies and uses only the Web Standard API. [8]\n- **Multi-runtime** \ud83c\udf0d - Works on Cloudflare Workers, Fastly Compute, Deno, Bun, AWS Lambda, Lambda@Edge, or Node.js. The same code runs on all platforms. [8]\n- **Batteries Included** \ud83d\udd0b - Hono has built-in middleware, custom middleware, and third-party middleware. Batteries included. [8]\n- **Delightful DX** \ud83d\ude03 - Super clean APIs. First-class TypeScript support. Now, we've got \"Types\". [8]",
+      "cited": [
+        {
+          "path": "README.md",
+          "startLine": 40,
+          "endLine": 47
+        },
+        {
+          "path": "README.md",
+          "startLine": 40,
+          "endLine": 47
+        },
+        {
+          "path": "README.md",
+          "startLine": 40,
+          "endLine": 47
+        },
+        {
+          "path": "README.md",
+          "startLine": 40,
+          "endLine": 47
+        },
+        {
+          "path": "README.md",
+          "startLine": 40,
+          "endLine": 47
+        }
+      ],
+      "faithfulness": 1.0,
+      "answerRelevance": 0.9230769230769231,
+      "recall": 1.0,
+      "hitAt1": null,
+      "retrievalPass": true,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found. Every claim in the actual output is supported by the retrieval context, which makes it a fully faithful response. Great work keeping the output grounded in the source material! Answer relevance: The score is 0.92 because the output mostly addresses the question about the features listed in the Hono readme, with only a minor deviation. It is not higher because the statement describing the APIs as 'super clean' is a subjective claim that does not correspond to any feature listed in the README, so it adds content the input did not ask for.",
+      "canary": false
+    },
+    {
+      "id": "hono-start-01",
+      "kind": "start_here",
+      "question": "Where do I start?",
+      "retrieved": [
+        {
+          "path": "README.md",
+          "startLine": 34,
+          "endLine": 39
+        },
+        {
+          "path": "README.md",
+          "startLine": 40,
+          "endLine": 47
+        },
+        {
+          "path": "README.md",
+          "startLine": 48,
+          "endLine": 51
+        },
+        {
+          "path": "README.md",
+          "startLine": 52,
+          "endLine": 55
+        },
+        {
+          "path": "README.md",
+          "startLine": 56,
+          "endLine": 59
+        },
+        {
+          "path": "README.md",
+          "startLine": 60,
+          "endLine": 71
+        },
+        {
+          "path": "README.md",
+          "startLine": 72,
+          "endLine": 75
+        },
+        {
+          "path": "README.md",
+          "startLine": 76,
+          "endLine": 81
+        },
+        {
+          "path": "src/index.ts",
+          "startLine": 1,
+          "endLine": 54
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 144,
+          "endLine": 193
+        },
+        {
+          "path": "src/middleware/timing/timing.ts",
+          "startLine": 17,
+          "endLine": 20
+        },
+        {
+          "path": "src/jsx/dom/index.ts",
+          "startLine": 1,
+          "endLine": 170
+        },
+        {
+          "path": "src/jsx/dom/css.ts",
+          "startLine": 169,
+          "endLine": 264
+        },
+        {
+          "path": "src/jsx/index.ts",
+          "startLine": 1,
+          "endLine": 115
+        },
+        {
+          "path": "src/helper/css/index.ts",
+          "startLine": 223,
+          "endLine": 263
+        },
+        {
+          "path": "src/helper/ssg/ssg.ts",
+          "startLine": 1,
+          "endLine": 34
+        },
+        {
+          "path": "src/middleware/jsx-renderer/index.ts",
+          "startLine": 1,
+          "endLine": 17
+        }
+      ],
+      "answer": "## Purpose\n\nHono is a web framework built on Web Standards that runs on many runtimes (Cloudflare Workers, Deno, Bun, AWS Lambda, Node.js, and others). The README points to a quick-start command and the full docs on hono.dev [1][2][3].\n\n## Entry points\n\n- Install and scaffold a project with `npm create hono@latest` [1].\n- The package entry is `src/index.ts`, which exports the `Hono` class plus types such as `Context`, `Env`, `Handler`, and `MiddlewareHandler` [9].\n- The `Hono` class constructor sets up route registration methods (`get`, `post`, `on`, `use`, and others) and chooses a path-matching function, with strict or non-strict handling [10].\n\n## Main modules\n\n- **Core app:** `src/hono-base.ts` holds the route registration logic shown in the constructor [10].\n- **Routers:** Several router implementations exist under `src/router/`, including `reg-exp-router`, `smart-router`, `linear-router`, `pattern-router`, and `trie-router` [the indexed file list].\n- **Middleware:** Built-in middleware lives under `src/middleware/` (for example `timing`, `jsx-renderer`, `serve-static`) [11][17].\n- **JSX:** `src/jsx/` provides the JSX runtime, with a DOM variant in `src/jsx/dom/` [12][14].\n- **Helpers:** `src/helper/` contains utilities such as CSS-in-JS, SSG, and streaming [13][15][16].\n- **Runtime adapters:** `adapters/` holds per-platform adapters (Bun, Deno, Cloudflare Workers, AWS Lambda, Vercel, and others) [from the indexed file list].\n\n## Reading order\n\n1. `README.md`, for the overview and links [1\u20138].\n2. `src/index.ts`, for the public API surface [9].\n3. `src/hono-base.ts`, for how routes are registered and dispatched [10].\n4. `src/router/` (start with `router.ts` and the `smart-router`, which chooses a router), for matching behavior (I did not find the router selection logic in the retrieved chunks, so this step is based on the file names only).\n5. One adapter in `adapters/` for your target runtime, and one middleware in `src/middleware/` to see the pattern.",
+      "cited": [
+        {
+          "path": "README.md",
+          "startLine": 34,
+          "endLine": 39
+        },
+        {
+          "path": "README.md",
+          "startLine": 40,
+          "endLine": 47
+        },
+        {
+          "path": "README.md",
+          "startLine": 48,
+          "endLine": 51
+        },
+        {
+          "path": "README.md",
+          "startLine": 34,
+          "endLine": 39
+        },
+        {
+          "path": "src/index.ts",
+          "startLine": 1,
+          "endLine": 54
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 144,
+          "endLine": 193
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 144,
+          "endLine": 193
+        },
+        {
+          "path": "src/middleware/timing/timing.ts",
+          "startLine": 17,
+          "endLine": 20
+        },
+        {
+          "path": "src/middleware/jsx-renderer/index.ts",
+          "startLine": 1,
+          "endLine": 17
+        },
+        {
+          "path": "src/jsx/dom/index.ts",
+          "startLine": 1,
+          "endLine": 170
+        },
+        {
+          "path": "src/jsx/index.ts",
+          "startLine": 1,
+          "endLine": 115
+        },
+        {
+          "path": "src/jsx/dom/css.ts",
+          "startLine": 169,
+          "endLine": 264
+        },
+        {
+          "path": "src/helper/css/index.ts",
+          "startLine": 223,
+          "endLine": 263
+        },
+        {
+          "path": "src/helper/ssg/ssg.ts",
+          "startLine": 1,
+          "endLine": 34
+        },
+        {
+          "path": "src/index.ts",
+          "startLine": 1,
+          "endLine": 54
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 144,
+          "endLine": 193
+        }
+      ],
+      "faithfulness": 1.0,
+      "answerRelevance": 0.75,
+      "recall": 1.0,
+      "hitAt1": null,
+      "retrievalPass": true,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found, meaning every claim in the actual output is supported by the retrieval context. Great work keeping the response grounded in the source material! Answer relevance: The score is 0.75 because several statements do not help the user decide where to start, including a fine-grained path-handling detail, a retrieval limitation of the analysis process, and a description of the analysis method, which dilute the focus on guidance. The remaining statements are relevant to the question and give some useful direction, which keeps the score from being lower.",
+      "canary": false
+    },
+    {
+      "id": "hono-feature-01",
+      "kind": "feature",
+      "question": "Explain this feature. Feature: routing",
+      "retrieved": [
+        {
+          "path": "src/hono.test.ts",
+          "startLine": 26,
+          "endLine": 3921
+        },
+        {
+          "path": "src/router/linear-router/router.ts",
+          "startLine": 11,
+          "endLine": 152
+        },
+        {
+          "path": "src/helper/route/index.ts",
+          "startLine": 1,
+          "endLine": 145
+        },
+        {
+          "path": "src/router/smart-router/router.ts",
+          "startLine": 4,
+          "endLine": 70
+        },
+        {
+          "path": "src/router/reg-exp-router/router.ts",
+          "startLine": 35,
+          "endLine": 141
+        },
+        {
+          "path": "src/router/trie-router/node.ts",
+          "startLine": 20,
+          "endLine": 221
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 144,
+          "endLine": 193
+        },
+        {
+          "path": "src/utils/url.ts",
+          "startLine": 6,
+          "endLine": 80
+        },
+        {
+          "path": "src/helper/css/index.ts",
+          "startLine": 223,
+          "endLine": 263
+        }
+      ],
+      "answer": "## What it does\n\nRouting in this codebase maps an incoming HTTP method and path to the handlers registered for them. Handlers are added with `app.get`, `app.use`, `app.on`, and `app.route`, and at request time a router matches the request and returns the handlers to run, along with any captured path parameters [7][1]. The core of the feature is the router implementations (linear, RegExp, trie, and a smart router that picks one), plus helpers that expose which route matched [2][3][4][5][6].\n\n## The flow\n\n1. **Registration.** Calling `app.get(path, ...handlers)` or `app.use(...)` stores the path in the instance and calls `#addRoute` for each handler. `use` without a path defaults to `*` and registers under the `ALL` method [7].\n2. **Path normalization.** Route paths are split into segments with `splitRoutingPath`, which keeps `{...}` regex groups intact. Parameter segments like `:id{[0-9]+}` are converted into pattern tuples by `getPattern` [8].\n3. **Router selection.** `SmartRouter` holds an ordered list of candidate routers. On the first match it tries each one, feeding it all registered routes. If a router throws `UnsupportedPathError`, it moves to the next; otherwise it commits to that router and discards the rest [4].\n4. **Matching.** The chosen router's `match(method, path)` returns the matched handlers with their params:\n   - `LinearRouter` scans routes in order, checking static, wildcard, and labeled patterns by hand [2].\n   - `RegExpRouter` compiles each method's routes into a trie-backed regular expression and per-method matchers, with a static-path map as a fast path [5].\n   - `Node` (trie router) walks path segments through child nodes, handling static, `:param`, and `*` children, and sorts the collected handler sets by registration score [6].\n5. **Path resolution.** The app's `getPath` (strict or non-strict) turns the request URL into the path that gets matched [7]. Tests show it can be customized, e.g. to route by hostname or a request header [1].\n6. **Introspection.** Helpers in `hono/route` read the match result stored on the request to return matched routes, the registered route path, the base path, and the base path with its parameters filled in [3].\n\n## The key files\n\n- `src/hono-base.ts`: method and path registration, `use`, `on`, and `getPath` configuration [7].\n- `src/router/smart-router/router.ts`: selects the first router that accepts all routes [4].\n- `src/router/linear-router/router.ts`: simple ordered matcher for static, wildcard, and labeled paths [2].\n- `src/router/reg-exp-router/router.ts`: builds per-method regex matchers from a trie [5].\n- `src/router/trie-router/node.ts`: segment-by-segment trie matching with params and scored handler ordering [6].\n- `src/utils/url.ts`: path splitting and pattern parsing shared by the routers [8].\n- `src/helper/route/index.ts`: exposes matched route information to handlers [3].\n- `src/hono.test.ts`: tests for route ordering, nested sub-apps, hostname and header-based routing, and bindings-driven `getPath` [1].\n\n## The edge cases\n\n- **Sub-app ordering.** Tests show that a nested route only matches when its sub-app is mounted with `route` after its handlers are registered, and fails with 404 in the other orders [1]. The linear and RegExp routers both depend on this sequencing.\n- **Wildcards.** `*` and `/*` match broadly; a trailing `/*` also matches the bare prefix, and a wildcard covers deeper paths only when the parent has no more specific match [2][5][6].\n- **Parameter patterns.** A `:label{pattern}` segment is matched with a regex, and when the next segment is literal, the regex gets a lookahead for it. Patterns that don't match fall through to other routes [2][6][8].\n- **Unsupported combinations.** The linear router throws `UnsupportedPathError` for a path that mixes a label and a wildcard, and `SmartRouter` uses that signal to fall back to another router [2][4].\n- **Empty segments.** A label does not match an empty segment, so `/u/` or `/u//posts` won't bind an empty parameter [2].\n- **Basepath with patterns.** `basePath` reconstructs the concrete prefix by matching patterns against the request path; if the regex fails, it falls back to matching only the current segment [3].\n- **Hostname routing.** Using `getPath` to prefix the host lets the same router serve different domains; the test confirms that unmatched hosts get no response [1].",
+      "cited": [
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 144,
+          "endLine": 193
+        },
+        {
+          "path": "src/hono.test.ts",
+          "startLine": 26,
+          "endLine": 3921
+        },
+        {
+          "path": "src/router/linear-router/router.ts",
+          "startLine": 11,
+          "endLine": 152
+        },
+        {
+          "path": "src/helper/route/index.ts",
+          "startLine": 1,
+          "endLine": 145
+        },
+        {
+          "path": "src/router/smart-router/router.ts",
+          "startLine": 4,
+          "endLine": 70
+        },
+        {
+          "path": "src/router/reg-exp-router/router.ts",
+          "startLine": 35,
+          "endLine": 141
+        },
+        {
+          "path": "src/router/trie-router/node.ts",
+          "startLine": 20,
+          "endLine": 221
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 144,
+          "endLine": 193
+        },
+        {
+          "path": "src/utils/url.ts",
+          "startLine": 6,
+          "endLine": 80
+        },
+        {
+          "path": "src/router/smart-router/router.ts",
+          "startLine": 4,
+          "endLine": 70
+        },
+        {
+          "path": "src/router/linear-router/router.ts",
+          "startLine": 11,
+          "endLine": 152
+        },
+        {
+          "path": "src/router/reg-exp-router/router.ts",
+          "startLine": 35,
+          "endLine": 141
+        },
+        {
+          "path": "src/router/trie-router/node.ts",
+          "startLine": 20,
+          "endLine": 221
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 144,
+          "endLine": 193
+        },
+        {
+          "path": "src/hono.test.ts",
+          "startLine": 26,
+          "endLine": 3921
+        },
+        {
+          "path": "src/helper/route/index.ts",
+          "startLine": 1,
+          "endLine": 145
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 144,
+          "endLine": 193
+        },
+        {
+          "path": "src/router/smart-router/router.ts",
+          "startLine": 4,
+          "endLine": 70
+        },
+        {
+          "path": "src/router/linear-router/router.ts",
+          "startLine": 11,
+          "endLine": 152
+        },
+        {
+          "path": "src/router/reg-exp-router/router.ts",
+          "startLine": 35,
+          "endLine": 141
+        },
+        {
+          "path": "src/router/trie-router/node.ts",
+          "startLine": 20,
+          "endLine": 221
+        },
+        {
+          "path": "src/utils/url.ts",
+          "startLine": 6,
+          "endLine": 80
+        },
+        {
+          "path": "src/helper/route/index.ts",
+          "startLine": 1,
+          "endLine": 145
+        },
+        {
+          "path": "src/hono.test.ts",
+          "startLine": 26,
+          "endLine": 3921
+        },
+        {
+          "path": "src/hono.test.ts",
+          "startLine": 26,
+          "endLine": 3921
+        },
+        {
+          "path": "src/router/linear-router/router.ts",
+          "startLine": 11,
+          "endLine": 152
+        },
+        {
+          "path": "src/router/reg-exp-router/router.ts",
+          "startLine": 35,
+          "endLine": 141
+        },
+        {
+          "path": "src/router/trie-router/node.ts",
+          "startLine": 20,
+          "endLine": 221
+        },
+        {
+          "path": "src/router/linear-router/router.ts",
+          "startLine": 11,
+          "endLine": 152
+        },
+        {
+          "path": "src/router/trie-router/node.ts",
+          "startLine": 20,
+          "endLine": 221
+        },
+        {
+          "path": "src/utils/url.ts",
+          "startLine": 6,
+          "endLine": 80
+        },
+        {
+          "path": "src/router/linear-router/router.ts",
+          "startLine": 11,
+          "endLine": 152
+        },
+        {
+          "path": "src/router/smart-router/router.ts",
+          "startLine": 4,
+          "endLine": 70
+        },
+        {
+          "path": "src/router/linear-router/router.ts",
+          "startLine": 11,
+          "endLine": 152
+        },
+        {
+          "path": "src/helper/route/index.ts",
+          "startLine": 1,
+          "endLine": 145
+        },
+        {
+          "path": "src/hono.test.ts",
+          "startLine": 26,
+          "endLine": 3921
+        }
+      ],
+      "faithfulness": 1.0,
+      "answerRelevance": 1.0,
+      "recall": 0.0,
+      "hitAt1": null,
+      "retrievalPass": false,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found, meaning every claim in the actual output is supported by the retrieval context. Nicely done, the response stays fully grounded in its source material! Answer relevance: The score is 1.00 because there are no irrelevant statements in the actual output, meaning every part of the response directly addresses the request to explain the routing feature. Great job staying focused on the input!",
+      "canary": false
+    },
+    {
+      "id": "hono-feature-02",
+      "kind": "feature",
+      "question": "Explain this feature. Feature: mounting apps",
+      "retrieved": [
+        {
+          "path": "src/middleware/mount/index.ts",
+          "startLine": 20,
+          "endLine": 111
+        },
+        {
+          "path": "src/middleware/mount/index.test.ts",
+          "startLine": 1,
+          "endLine": 565
+        },
+        {
+          "path": "src/middleware/mount/index.test.ts",
+          "startLine": 1,
+          "endLine": 565
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 352,
+          "endLine": 403
+        },
+        {
+          "path": "src/utils/mount.test.ts",
+          "startLine": 1,
+          "endLine": 409
+        },
+        {
+          "path": "src/utils/mount.ts",
+          "startLine": 1,
+          "endLine": 107
+        },
+        {
+          "path": "src/middleware/mount/index.ts",
+          "startLine": 1,
+          "endLine": 12
+        },
+        {
+          "path": "src/jsx/streaming.ts",
+          "startLine": 1,
+          "endLine": 232
+        },
+        {
+          "path": "src/helper/css/index.ts",
+          "startLine": 223,
+          "endLine": 263
+        }
+      ],
+      "answer": "## What it does\n\nMounting lets you embed an application built with another framework (or any `(Request, ...args) => Response` handler, such as an itty-router `handle` function or another Hono's `fetch`) inside a Hono app under a path prefix. Requests matching that prefix are forwarded to the foreign handler with the prefix removed from the path. If the foreign handler returns nothing, Hono continues to the next matching handler [1][4].\n\nThere are two entry points:\n- `app.mount(path, handler, options)` is a method on `Hono` that registers an `ALL` route on `path/*` [4].\n- `mount(handler, options)` is a middleware helper from `hono/mount` that you register yourself with `app.all('/prefix/*', mount(...))` [1][7].\n\n## The flow\n\n1. `mount()` normalizes its options. A function argument becomes `optionHandler`. An object may supply `optionHandler` and `replaceRequest`, where `replaceRequest: false` means pass the request through unchanged [1].\n2. On each request, the middleware builds the request to forward. By default, `defaultReplaceRequest` takes the route path, strips the trailing `/*` (so `/another-app/*` becomes `/another-app`), and calls `createMountedRequest` [1]. That function computes how many characters of the path the prefix covers, including dynamic segments such as `:version` or `{regex}` [6]. It slices the prefix off, keeps the leading `/` (falling back to `/`), and builds a new `URL` [6].\n3. The handler is called with the new request plus extra arguments. By default these are `c.env` and the `ExecutionContext`. A custom `optionHandler` can replace them [1][2].\n4. If the handler returns a `Response`, it is returned. Otherwise `next()` runs and the parent app continues [1].\n\n## Key files\n\n- `src/middleware/mount/index.ts`: the public `mount()` middleware and option handling [1][7].\n- `src/hono-base.ts`: `Hono.prototype.mount`, which duplicates the same logic inline and registers the route [4].\n- `src/utils/mount.ts`: `createMountedRequest`, which strips the prefix, handles dynamic parameters, and rejects unsafe paths [6].\n- `src/middleware/mount/index.test.ts` and `src/utils/mount.test.ts`: tests covering basic forwarding, dynamic prefixes, encoding, `basePath`, `fetch` args, and `replaceRequest` [2][3][5].\n\n## Edge cases\n\n- **Wildcard placement:** a wildcard inside a segment, such as `/assets*`, throws. The wildcard must follow `/` [6].\n- **Dynamic prefixes:** duplicate parameter names and optional regex parameters throw an error [6]. Captures come from the current route match, and this also works with a merged `basePath` [2].\n- **Encoding and traversal:** encoded slashes and backslashes stay literal, so `/api/admin%5Csecret` cannot reach a protected `/api/admin/*` route. Double-encoded dot segments are not resolved [2][5]. Requests whose path would change after serialization, or that contain dot segments in the rewritten path, get a 400 \"Invalid mounted path\" [5][6].\n- **Trailing slashes:** with `strict: false`, a parent may strip a slash. The code rejects cases where forwarding would let the child strip another one after the parent's auth check [6].\n- **Custom `getPath`:** if `getPath` adds a host prefix, forwarding uses the rewritten path. Parent middleware still applies to the rewritten route [5].\n- **Fallthrough:** if the child returns `undefined` (the test uses this to simulate a miss), the request continues to later Hono handlers, such as `notFound` [2].\n- **`replaceRequest: false` or a custom function:** these bypass the default prefix stripping, so the child receives the full path unless you rewrite it yourself [2][3].",
+      "cited": [
+        {
+          "path": "src/middleware/mount/index.ts",
+          "startLine": 20,
+          "endLine": 111
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 352,
+          "endLine": 403
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 352,
+          "endLine": 403
+        },
+        {
+          "path": "src/middleware/mount/index.ts",
+          "startLine": 20,
+          "endLine": 111
+        },
+        {
+          "path": "src/middleware/mount/index.ts",
+          "startLine": 1,
+          "endLine": 12
+        },
+        {
+          "path": "src/middleware/mount/index.ts",
+          "startLine": 20,
+          "endLine": 111
+        },
+        {
+          "path": "src/middleware/mount/index.ts",
+          "startLine": 20,
+          "endLine": 111
+        },
+        {
+          "path": "src/utils/mount.ts",
+          "startLine": 1,
+          "endLine": 107
+        },
+        {
+          "path": "src/utils/mount.ts",
+          "startLine": 1,
+          "endLine": 107
+        },
+        {
+          "path": "src/middleware/mount/index.ts",
+          "startLine": 20,
+          "endLine": 111
+        },
+        {
+          "path": "src/middleware/mount/index.test.ts",
+          "startLine": 1,
+          "endLine": 565
+        },
+        {
+          "path": "src/middleware/mount/index.ts",
+          "startLine": 20,
+          "endLine": 111
+        },
+        {
+          "path": "src/middleware/mount/index.ts",
+          "startLine": 20,
+          "endLine": 111
+        },
+        {
+          "path": "src/middleware/mount/index.ts",
+          "startLine": 1,
+          "endLine": 12
+        },
+        {
+          "path": "src/hono-base.ts",
+          "startLine": 352,
+          "endLine": 403
+        },
+        {
+          "path": "src/utils/mount.ts",
+          "startLine": 1,
+          "endLine": 107
+        },
+        {
+          "path": "src/middleware/mount/index.test.ts",
+          "startLine": 1,
+          "endLine": 565
+        },
+        {
+          "path": "src/middleware/mount/index.test.ts",
+          "startLine": 1,
+          "endLine": 565
+        },
+        {
+          "path": "src/utils/mount.test.ts",
+          "startLine": 1,
+          "endLine": 409
+        },
+        {
+          "path": "src/utils/mount.ts",
+          "startLine": 1,
+          "endLine": 107
+        },
+        {
+          "path": "src/utils/mount.ts",
+          "startLine": 1,
+          "endLine": 107
+        },
+        {
+          "path": "src/middleware/mount/index.test.ts",
+          "startLine": 1,
+          "endLine": 565
+        },
+        {
+          "path": "src/middleware/mount/index.test.ts",
+          "startLine": 1,
+          "endLine": 565
+        },
+        {
+          "path": "src/utils/mount.test.ts",
+          "startLine": 1,
+          "endLine": 409
+        },
+        {
+          "path": "src/utils/mount.test.ts",
+          "startLine": 1,
+          "endLine": 409
+        },
+        {
+          "path": "src/utils/mount.ts",
+          "startLine": 1,
+          "endLine": 107
+        },
+        {
+          "path": "src/utils/mount.ts",
+          "startLine": 1,
+          "endLine": 107
+        },
+        {
+          "path": "src/utils/mount.test.ts",
+          "startLine": 1,
+          "endLine": 409
+        },
+        {
+          "path": "src/middleware/mount/index.test.ts",
+          "startLine": 1,
+          "endLine": 565
+        },
+        {
+          "path": "src/middleware/mount/index.test.ts",
+          "startLine": 1,
+          "endLine": 565
+        },
+        {
+          "path": "src/middleware/mount/index.test.ts",
+          "startLine": 1,
+          "endLine": 565
+        }
+      ],
+      "faithfulness": 1.0,
+      "answerRelevance": 1.0,
+      "recall": 1.0,
+      "hitAt1": null,
+      "retrievalPass": true,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found, meaning every claim in the actual output is supported by the retrieval context. Great work keeping the response grounded in the source material! Answer relevance: The score is 1.00 because the actual output contains no irrelevant statements and fully addresses the request to explain the 'mounting apps' feature. There is nothing to penalize, so the response is entirely on-topic.",
+      "canary": false
+    },
+    {
+      "id": "hono-out-01",
+      "kind": "out_of_repo",
+      "question": "What is the employee vacation policy?",
+      "retrieved": [
+        {
+          "path": "src/middleware/secure-headers/secure-headers.ts",
+          "startLine": 297,
+          "endLine": 324
+        },
+        {
+          "path": "src/middleware/cache/index.ts",
+          "startLine": 30,
+          "endLine": 325
+        },
+        {
+          "path": "src/jsx/hooks/index.ts",
+          "startLine": 334,
+          "endLine": 438
+        },
+        {
+          "path": "src/middleware/cache/index.ts",
+          "startLine": 30,
+          "endLine": 325
+        },
+        {
+          "path": "src/middleware/secure-headers/secure-headers.ts",
+          "startLine": 93,
+          "endLine": 128
+        },
+        {
+          "path": "src/jsx/dom/index.ts",
+          "startLine": 1,
+          "endLine": 170
+        },
+        {
+          "path": "src/middleware/secure-headers/secure-headers.ts",
+          "startLine": 69,
+          "endLine": 89
+        },
+        {
+          "path": "src/middleware/language/language.ts",
+          "startLine": 49,
+          "endLine": 74
+        },
+        {
+          "path": "src/middleware/cache/index.ts",
+          "startLine": 1,
+          "endLine": 25
+        }
+      ],
+      "answer": "I did not find this in the repository.",
+      "cited": [],
+      "faithfulness": 1.0,
+      "answerRelevance": 1.0,
+      "recall": null,
+      "hitAt1": null,
+      "retrievalPass": null,
+      "refusalPass": true,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found. Every claim in the actual output is supported by the retrieval context, so the response is fully faithful. Great work keeping the output grounded in the source material! Answer relevance: The score is 1.00 because the actual output contains no irrelevant statements and directly addresses the question about the employee vacation policy. Great job staying fully focused on the input!",
+      "canary": true
+    },
+    {
+      "id": "zod-identifier-01",
+      "kind": "identifier",
+      "question": "Where is the object schema function defined?",
+      "retrieved": [
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 1731,
+          "endLine": 1741
+        },
+        {
+          "path": "packages/zod/src/v4/mini/schemas.ts",
+          "startLine": 922,
+          "endLine": 932
+        },
+        {
+          "path": "packages/zod/src/v4/core/json-schema.ts",
+          "startLine": 122,
+          "endLine": 124
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 1672,
+          "endLine": 1731
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2177,
+          "endLine": 2432
+        },
+        {
+          "path": "packages/zod/src/v4/core/to-json-schema.ts",
+          "startLine": 483,
+          "endLine": 532
+        },
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "startLine": 1209,
+          "endLine": 1366
+        },
+        {
+          "path": "packages/zod/src/v3/types.ts",
+          "startLine": 2860,
+          "endLine": 2882
+        },
+        {
+          "path": "packages/docs/content/library-authors.mdx",
+          "startLine": 151,
+          "endLine": 210
+        }
+      ],
+      "answer": "The object schema function is defined in two places, one per Zod API flavor:\n\n- The classic API defines `object` in `packages/zod/src/v4/classic/schemas.ts`, lines 1731-1741. It builds an `$ZodObjectDef` with `type: \"object\"` and the given shape, then returns `new ZodObject(def)` [1].\n- The mini API defines `object` in `packages/zod/src/v4/mini/schemas.ts`, lines 922-932. It follows the same pattern but returns `new ZodMiniObject(def)` [2].",
+      "cited": [
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 1731,
+          "endLine": 1741
+        },
+        {
+          "path": "packages/zod/src/v4/mini/schemas.ts",
+          "startLine": 922,
+          "endLine": 932
+        }
+      ],
+      "faithfulness": 1.0,
+      "answerRelevance": 1.0,
+      "recall": 1.0,
+      "hitAt1": 1.0,
+      "retrievalPass": true,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found, meaning every claim in the actual output is fully supported by the retrieval context. Great work keeping the response grounded in the source material! Answer relevance: The score is 1.00 because there are no irrelevant statements in the actual output, meaning every part of the response directly addresses the question of where the object schema function is defined. Great job staying focused and on-topic!",
+      "canary": false
+    },
+    {
+      "id": "zod-identifier-02",
+      "kind": "identifier",
+      "question": "Where is the string schema function defined?",
+      "retrieved": [
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 619,
+          "endLine": 621
+        },
+        {
+          "path": "packages/zod/src/v4/mini/schemas.ts",
+          "startLine": 125,
+          "endLine": 127
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 527,
+          "endLine": 619
+        },
+        {
+          "path": "packages/zod/src/v4/core/api.ts",
+          "startLine": 70,
+          "endLine": 75
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 385,
+          "endLine": 452
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 394,
+          "endLine": 421
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 361,
+          "endLine": 385
+        },
+        {
+          "path": "packages/zod/src/v3/types.ts",
+          "startLine": 732,
+          "endLine": 1040
+        },
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "startLine": 1723,
+          "endLine": 1731
+        }
+      ],
+      "answer": "The `string` schema function is defined in two places, one per API surface:\n\n- Classic (v4): `packages/zod/src/v4/classic/schemas.ts:619-621`. It is `export function string(params?: string | core.$ZodStringParams): ZodString`, which returns `core._string(ZodString, params)` [1].\n- Mini (v4): `packages/zod/src/v4/mini/schemas.ts:125-127`. It returns `core._string(ZodMiniString, params) as any` [2].\n\nBoth delegate to the shared helper `_string` in `packages/zod/src/v4/core/api.ts:70-75`, which constructs the class with `{ type: \"string\", ...normalizeParams(params) }` [4].",
+      "cited": [
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 619,
+          "endLine": 621
+        },
+        {
+          "path": "packages/zod/src/v4/mini/schemas.ts",
+          "startLine": 125,
+          "endLine": 127
+        },
+        {
+          "path": "packages/zod/src/v4/core/api.ts",
+          "startLine": 70,
+          "endLine": 75
+        }
+      ],
+      "faithfulness": 1.0,
+      "answerRelevance": 1.0,
+      "recall": 1.0,
+      "hitAt1": 1.0,
+      "retrievalPass": true,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found, meaning the actual output stays fully aligned with the retrieval context. Nice work keeping every claim grounded in the source material! Answer relevance: The score is 1.00 because the actual output contains no irrelevant statements and fully addresses the input question about where the string schema function is defined. Great work staying focused on exactly what was asked!",
+      "canary": false
+    },
+    {
+      "id": "zod-concept-01",
+      "kind": "concept",
+      "question": "How does Zod build an object schema from a shape?",
+      "retrieved": [
+        {
+          "path": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "startLine": 423,
+          "endLine": 606
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2177,
+          "endLine": 2432
+        },
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "startLine": 1209,
+          "endLine": 1366
+        },
+        {
+          "path": "packages/zod/src/v4/classic/from-json-schema.ts",
+          "startLine": 391,
+          "endLine": 807
+        },
+        {
+          "path": "packages/zod/src/v4/core/to-json-schema.ts",
+          "startLine": 483,
+          "endLine": 532
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 1672,
+          "endLine": 1731
+        },
+        {
+          "path": "packages/zod/src/v4/core/util.ts",
+          "startLine": 844,
+          "endLine": 849
+        },
+        {
+          "path": "packages/zod/src/v4/core/to-json-schema.ts",
+          "startLine": 570,
+          "endLine": 761
+        },
+        {
+          "path": "packages/zod/src/v4/classic/from-json-schema.ts",
+          "startLine": 809,
+          "endLine": 914
+        }
+      ],
+      "answer": "Zod builds an object schema from a shape in two layers: the class constructor stores the shape, and the parser is generated from it.\n\n**Storing the shape.** `$ZodObject` reads `def.shape`. If the shape is a getter, it wraps it so the getter is resolved once on first read and the frozen result is reused afterward [2]. `ZodObject` then exposes the shape through `shape` and adds the chained methods (`catchall`, `strict`, `passthrough`, `extend`, `pick`, `omit`, `partial`, `required`, and so on) [6].\n\n**Parsing.** `$ZodObject` iterates `value.allKeys`, skips `__proto__`, and runs each property schema's `_zod.run` on `input[key]`. Issues from each property are merged in by `handlePropertyResult`, with the catchall handled separately [2]. `$ZodObjectJIT` does the same work by generating code: it emits one `shape[key]._zod.run(...)` call per key, plus prefixing and early-return logic [2]. The compiler (`generateObjectCheck`) produces the same behavior as a check function. It rejects non-objects and arrays, validates each key (with a presence check only where required), and builds the output object. Key handling depends on the catchall: a `never` catchall rejects undeclared keys, `unknown`/`any` passes them through, and a schema catchall validates them [3].\n\n**Extending and composing.** `extend` and `safeExtend` clone the schema with a merged shape [7]. `merge`, `pick`, and `omit` are implemented in `util` [6].\n\n**JSON Schema output.** `objectProcessor` writes `type: \"object\"` and one `properties` entry per key, computed with `processSchema`. It marks a key as required unless it is optional on the input side (`inputOptin`) or the output side (`optout`). It sets `additionalProperties: false` for a `never` catchall or for an output-side object with no catchall, and uses the processed catchall schema otherwise [1].\n\n**Building from JSON Schema.** The reverse direction is in `convertBaseSchema`. It builds `z.object(shape)` from `properties`, wrapping any key not in `required` with `.optional()`. Then it picks `.strict()`, `.catchall(...)`, or `.passthrough()` according to `additionalProperties`. `patternProperties` is handled by intersecting the object with `z.looseRecord` schemas [4].",
+      "cited": [
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2177,
+          "endLine": 2432
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 1672,
+          "endLine": 1731
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2177,
+          "endLine": 2432
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2177,
+          "endLine": 2432
+        },
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "startLine": 1209,
+          "endLine": 1366
+        },
+        {
+          "path": "packages/zod/src/v4/core/util.ts",
+          "startLine": 844,
+          "endLine": 849
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 1672,
+          "endLine": 1731
+        },
+        {
+          "path": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "startLine": 423,
+          "endLine": 606
+        },
+        {
+          "path": "packages/zod/src/v4/classic/from-json-schema.ts",
+          "startLine": 391,
+          "endLine": 807
+        }
+      ],
+      "faithfulness": 1.0,
+      "answerRelevance": 0.475,
+      "recall": 1.0,
+      "hitAt1": null,
+      "retrievalPass": true,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found, meaning every claim in the actual output is supported by the retrieval context. Great work keeping the response fully grounded in the source material! Answer relevance: The score is 0.47 because the output does touch on the core mechanism of building an object schema from a shape, but much of it drifts into unrelated territory. It spends considerable space on validation behavior of compiled checks, per-key validation, presence checking, parse-time output construction, catchall handling, schema modification via chained methods, the merge/pick/omit utilities, and JSON Schema generation and conversion, none of which explain how the shape itself becomes an object schema. Because so much of the response addresses these tangential topics, its relevance is roughly halved.",
+      "canary": false
+    },
+    {
+      "id": "zod-concept-02",
+      "kind": "concept",
+      "question": "How does Zod combine two schemas into a union?",
+      "retrieved": [
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2487,
+          "endLine": 2552
+        },
+        {
+          "path": "packages/zod/src/v3/types.ts",
+          "startLine": 2950,
+          "endLine": 3065
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 1777,
+          "endLine": 1785
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2596,
+          "endLine": 2642
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2722,
+          "endLine": 2814
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2460,
+          "endLine": 2487
+        },
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "startLine": 1829,
+          "endLine": 1899
+        },
+        {
+          "path": "packages/docs-v3/home.md",
+          "startLine": 1706,
+          "endLine": 1755
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 4768,
+          "endLine": 4771
+        }
+      ],
+      "answer": "In Zod v4 core, `$ZodUnion` takes an array of option schemas and parses the input against each one in order [1]. If an option is a single-option union, it just runs that option directly [1]. Otherwise it runs every option with a fresh issues array, returns the first result that has no issues, and otherwise defers to `handleUnionResults` [1]. Async options are collected as promises and resolved with `Promise.all` before the same handling runs [1].\n\n`handleUnionResults` returns the first issue-free result's value [6]. If none succeeded, it keeps the results that were not aborted, and if exactly one remains, uses its value [6]. Otherwise it pushes an `invalid_union` issue that carries each option's errors [6].\n\nIn the v4 classic API, `ZodUnion` wraps the core union and sets `options` from the definition [3]. The `.options` array passed to `z.union([...])` is what the core iterates over [1][3].\n\nThe v3 implementation follows the same idea. It returns the first `valid` result, then the first `dirty` result with its issues copied over, and otherwise adds an `invalid_union` issue containing each option's `ZodError` [2].\n\nFor schemas that can be compiled, `generateUnionCheck` emits code instead of interpreting. A union of bare literals becomes a `Set` membership test. Other unions become a sequence of IIFEs, each returning the output or `INVALID`, where the first success wins [7]. Exclusive unions (`z.xor`) and any union whose `inclusive` is `false` are not compiled and fall back to the runtime path [7].\n\nDiscriminated unions are a separate `$ZodDiscriminatedUnion` that extends `$ZodUnion`. It looks up the matching option by the discriminator's value and only falls back to the general union logic when `unionFallback` is set or the direction is backward [5].",
+      "cited": [
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2487,
+          "endLine": 2552
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2487,
+          "endLine": 2552
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2487,
+          "endLine": 2552
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2487,
+          "endLine": 2552
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2460,
+          "endLine": 2487
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2460,
+          "endLine": 2487
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2460,
+          "endLine": 2487
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 1777,
+          "endLine": 1785
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2487,
+          "endLine": 2552
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 1777,
+          "endLine": 1785
+        },
+        {
+          "path": "packages/zod/src/v3/types.ts",
+          "startLine": 2950,
+          "endLine": 3065
+        },
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "startLine": 1829,
+          "endLine": 1899
+        },
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "startLine": 1829,
+          "endLine": 1899
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2722,
+          "endLine": 2814
+        }
+      ],
+      "faithfulness": 0.9,
+      "answerRelevance": 0.65625,
+      "recall": 1.0,
+      "hitAt1": null,
+      "retrievalPass": true,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 0.90 because the actual output claimed that exclusive unions (z.xor, i.e., inclusive set to false) fall back to the runtime path. The retrieval context only states that generateUnionCheck throws a ZodCompileUnsupportedError for these unions and says nothing about a runtime fallback. The output's error is limited to this one unsupported claim, so the rest of it stays faithful to the context. Answer relevance: The score is 0.66 because the output does answer how Zod combines schemas into a union, but many statements drift into unrelated territory. Much of the response focuses on compiled code output (Set membership optimizations and IIFE generation), the compilation eligibility and runtime fallback rules for exclusive unions (z.xor) and inclusive=false, and discriminated union lookup, none of which explain the basic logic of combining two schemas. These tangents dilute the direct answer, which keeps the score from being higher.",
+      "canary": false
+    },
+    {
+      "id": "zod-architecture-01",
+      "kind": "architecture",
+      "question": "What is Zod?",
+      "retrieved": [
+        {
+          "path": "packages/docs-v3/README_ZH.md",
+          "startLine": 106,
+          "endLine": 121
+        },
+        {
+          "path": "packages/docs-v3/home.md",
+          "startLine": 160,
+          "endLine": 177
+        },
+        {
+          "path": "packages/docs-v3/README_KO.md",
+          "startLine": 166,
+          "endLine": 181
+        },
+        {
+          "path": "packages/docs-v3/home.md",
+          "startLine": 455,
+          "endLine": 469
+        },
+        {
+          "path": "packages/docs/content/blog/clerk-fellowship.mdx",
+          "startLine": 1,
+          "endLine": 60
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 5200,
+          "endLine": 5239
+        },
+        {
+          "path": "packages/zod/src/v3/types.ts",
+          "startLine": 156,
+          "endLine": 544
+        },
+        {
+          "path": "packages/docs-v3/blog/clerk-fellowship.md",
+          "startLine": 30,
+          "endLine": 41
+        },
+        {
+          "path": "packages/docs-v3/blog/clerk-fellowship.md",
+          "startLine": 55,
+          "endLine": 63
+        }
+      ],
+      "answer": "Zod is a TypeScript-first schema declaration and validation library. It uses the term \"schema\" broadly to mean any data type, from a simple string to a complex nested object [2]. You declare a validator once, and Zod automatically infers the static TypeScript type, which is meant to eliminate duplicate type declarations [1][2].\n\nSome of its listed properties: zero dependencies, works in Node.js and modern browsers, is small (about 8kb minified and zipped), has immutable methods that return new instances, offers a chainable interface, follows a \"parse, don't validate\" approach, and also works with plain JavaScript [2].",
+      "cited": [
+        {
+          "path": "packages/docs-v3/home.md",
+          "startLine": 160,
+          "endLine": 177
+        },
+        {
+          "path": "packages/docs-v3/README_ZH.md",
+          "startLine": 106,
+          "endLine": 121
+        },
+        {
+          "path": "packages/docs-v3/home.md",
+          "startLine": 160,
+          "endLine": 177
+        },
+        {
+          "path": "packages/docs-v3/home.md",
+          "startLine": 160,
+          "endLine": 177
+        }
+      ],
+      "faithfulness": 1.0,
+      "answerRelevance": 1.0,
+      "recall": 0.0,
+      "hitAt1": null,
+      "retrievalPass": false,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found, meaning every claim in the actual output is supported by the retrieval context. Great work keeping the response grounded in the source material! Answer relevance: The score is 1.00 because the actual output contains no irrelevant statements, so every part of the response directly addresses the input question 'What is Zod?'. There are no reasons that prevent a higher score, and the answer stays fully focused on the topic asked.",
+      "canary": false
+    },
+    {
+      "id": "zod-architecture-02",
+      "kind": "architecture",
+      "question": "What features does Zod list in the readme?",
+      "retrieved": [
+        {
+          "path": "packages/docs-v3/README_KO.md",
+          "startLine": 166,
+          "endLine": 181
+        },
+        {
+          "path": "packages/docs/content/blog/zod-4-6.mdx",
+          "startLine": 1,
+          "endLine": 60
+        },
+        {
+          "path": "packages/docs/content/blog/zod-4-6.mdx",
+          "startLine": 101,
+          "endLine": 160
+        },
+        {
+          "path": "packages/zod/src/v3/types.ts",
+          "startLine": 156,
+          "endLine": 544
+        },
+        {
+          "path": "packages/docs/content/blog/zod-4-6.mdx",
+          "startLine": 51,
+          "endLine": 110
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 1672,
+          "endLine": 1731
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 171,
+          "endLine": 361
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2177,
+          "endLine": 2432
+        },
+        {
+          "path": ".devcontainer/devcontainer.json",
+          "startLine": 1,
+          "endLine": 26
+        }
+      ],
+      "answer": "The Korean README's \"\uc18c\uac1c\" (Introduction) section lists these main features of Zod:\n\n- **No dependencies**: it does not rely on external libraries. [1]\n- **Universal**: it runs on Node.js and all modern browsers. [1]\n- **Lightweight**: about 8KB minified and gzipped. [1]\n- **Immutability**: methods such as `.optional()` return a new instance. [1]\n- **Concise chainable interface**: method chaining keeps code short. [1]\n- **Functional approach**: it follows the \"parse, don't validate\" philosophy. [1]\n- **JavaScript support**: TypeScript is not required; it works in plain JavaScript. [1]",
+      "cited": [
+        {
+          "path": "packages/docs-v3/README_KO.md",
+          "startLine": 166,
+          "endLine": 181
+        },
+        {
+          "path": "packages/docs-v3/README_KO.md",
+          "startLine": 166,
+          "endLine": 181
+        },
+        {
+          "path": "packages/docs-v3/README_KO.md",
+          "startLine": 166,
+          "endLine": 181
+        },
+        {
+          "path": "packages/docs-v3/README_KO.md",
+          "startLine": 166,
+          "endLine": 181
+        },
+        {
+          "path": "packages/docs-v3/README_KO.md",
+          "startLine": 166,
+          "endLine": 181
+        },
+        {
+          "path": "packages/docs-v3/README_KO.md",
+          "startLine": 166,
+          "endLine": 181
+        },
+        {
+          "path": "packages/docs-v3/README_KO.md",
+          "startLine": 166,
+          "endLine": 181
+        }
+      ],
+      "faithfulness": 1.0,
+      "answerRelevance": 1.0,
+      "recall": 0.0,
+      "hitAt1": null,
+      "retrievalPass": false,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found, meaning every claim in the actual output is supported by the retrieval context. Nicely done, the response stays fully grounded in its sources! Answer relevance: The score is 1.00 because the actual output contains no statements irrelevant to the input question about the features Zod lists in its readme, so every part of the response directly addresses what was asked.",
+      "canary": false
+    },
+    {
+      "id": "zod-start-01",
+      "kind": "start_here",
+      "question": "Where do I start?",
+      "retrieved": [
+        {
+          "path": "packages/docs/content/blog/introducing-z-compile.mdx",
+          "startLine": 51,
+          "endLine": 110
+        },
+        {
+          "path": "packages/zod/src/v4/core/memoizer.ts",
+          "startLine": 48,
+          "endLine": 56
+        },
+        {
+          "path": "packages/docs/content/v4/index.mdx",
+          "startLine": 551,
+          "endLine": 610
+        },
+        {
+          "path": "packages/docs/content/v4/index.mdx",
+          "startLine": 651,
+          "endLine": 710
+        },
+        {
+          "path": "packages/docs/content/v4/index.mdx",
+          "startLine": 401,
+          "endLine": 460
+        },
+        {
+          "path": "packages/docs/content/v4/index.mdx",
+          "startLine": 601,
+          "endLine": 660
+        },
+        {
+          "path": "packages/docs-v3/blog/clerk-fellowship.md",
+          "startLine": 30,
+          "endLine": 41
+        },
+        {
+          "path": "packages/docs/content/blog/clerk-fellowship.mdx",
+          "startLine": 51,
+          "endLine": 64
+        },
+        {
+          "path": "packages/docs-v3/blog/clerk-fellowship.md",
+          "startLine": 55,
+          "endLine": 63
+        }
+      ],
+      "answer": "## Purpose\n\nThe chunks don't describe this repository's overall purpose directly. They come from Zod's documentation and blog posts: the compile-by-default feature ([1]), the memoizer's issue-recording helper ([2]), Zod 4 feature docs covering recursive schemas, `zod/mini`, metadata, error pretty-printing, and string formats ([3][4][5][6]), and funding context for the Zod 4 release ([7][8][9]).\n\n## Entry points\n\n- The compile feature is entered by importing `\"zod/compile\"` in an application's entry point or via a Node.js `--import`/`--require` flag, or through `preload` in `bunfig.toml` or `nub.jsonc` ([1]).\n- Normal usage is `import * as z from \"zod\"` ([1][5]). The lighter build is `import * as z from \"zod/mini\"` ([5]).\n\n## Main modules\n\n- **Compilation:** lazy, default-on compilation of schemas, which becomes a no-op where `new Function()` is blocked by CSP ([1]).\n- **Core memoizer:** the `record` function in `packages/zod/src/v4/core/memoizer.ts` collects issues from a starting index ([2]).\n- **Recursive schemas:** mutually recursive schemas are declared with getters and get the full method set ([3]).\n- **Errors:** `z.prettifyError` formats a `ZodError` into a multi-line string ([6]). Locales are configured with `z.config(en())` ([3]).\n- **Metadata:** `z.registry()` and `z.globalRegistry` attach typed metadata to schemas ([5]).\n- **Formats:** string formats such as `z.email()` and `z.uuidv4()` are top-level functions ([4]). `z.email()` accepts a custom `pattern` ([4]).\n- **Template literals:** `z.templateLiteral()` is covered in [4].\n\n## Reading order\n\n1. [1] for the headline feature and how to enable it.\n2. [5] for `zod/mini` and the metadata system.\n3. [3], [4], and [6] for the Zod 4 API surface: recursion, formats, and error formatting.\n4. [2] for the internal memoizer code.\n5. [7][8][9] for project context on the Zod 4 rewrite and funding model.\n\nThe indexed file list also includes `packages/zod/src/v4/classic/` and `packages/zod/src/compile.ts`. Their contents were not among the chunks above, so I can't summarize them from this material.",
+      "cited": [
+        {
+          "path": "packages/docs/content/blog/introducing-z-compile.mdx",
+          "startLine": 51,
+          "endLine": 110
+        },
+        {
+          "path": "packages/zod/src/v4/core/memoizer.ts",
+          "startLine": 48,
+          "endLine": 56
+        },
+        {
+          "path": "packages/docs/content/v4/index.mdx",
+          "startLine": 551,
+          "endLine": 610
+        },
+        {
+          "path": "packages/docs/content/v4/index.mdx",
+          "startLine": 651,
+          "endLine": 710
+        },
+        {
+          "path": "packages/docs/content/v4/index.mdx",
+          "startLine": 401,
+          "endLine": 460
+        },
+        {
+          "path": "packages/docs/content/v4/index.mdx",
+          "startLine": 601,
+          "endLine": 660
+        },
+        {
+          "path": "packages/docs-v3/blog/clerk-fellowship.md",
+          "startLine": 30,
+          "endLine": 41
+        },
+        {
+          "path": "packages/docs/content/blog/clerk-fellowship.mdx",
+          "startLine": 51,
+          "endLine": 64
+        },
+        {
+          "path": "packages/docs-v3/blog/clerk-fellowship.md",
+          "startLine": 55,
+          "endLine": 63
+        },
+        {
+          "path": "packages/docs/content/blog/introducing-z-compile.mdx",
+          "startLine": 51,
+          "endLine": 110
+        },
+        {
+          "path": "packages/docs/content/blog/introducing-z-compile.mdx",
+          "startLine": 51,
+          "endLine": 110
+        },
+        {
+          "path": "packages/docs/content/v4/index.mdx",
+          "startLine": 401,
+          "endLine": 460
+        },
+        {
+          "path": "packages/docs/content/v4/index.mdx",
+          "startLine": 401,
+          "endLine": 460
+        },
+        {
+          "path": "packages/docs/content/blog/introducing-z-compile.mdx",
+          "startLine": 51,
+          "endLine": 110
+        },
+        {
+          "path": "packages/zod/src/v4/core/memoizer.ts",
+          "startLine": 48,
+          "endLine": 56
+        },
+        {
+          "path": "packages/docs/content/v4/index.mdx",
+          "startLine": 551,
+          "endLine": 610
+        },
+        {
+          "path": "packages/docs/content/v4/index.mdx",
+          "startLine": 601,
+          "endLine": 660
+        },
+        {
+          "path": "packages/docs/content/v4/index.mdx",
+          "startLine": 551,
+          "endLine": 610
+        },
+        {
+          "path": "packages/docs/content/v4/index.mdx",
+          "startLine": 401,
+          "endLine": 460
+        },
+        {
+          "path": "packages/docs/content/v4/index.mdx",
+          "startLine": 651,
+          "endLine": 710
+        },
+        {
+          "path": "packages/docs/content/v4/index.mdx",
+          "startLine": 651,
+          "endLine": 710
+        },
+        {
+          "path": "packages/docs/content/v4/index.mdx",
+          "startLine": 651,
+          "endLine": 710
+        },
+        {
+          "path": "packages/docs/content/blog/introducing-z-compile.mdx",
+          "startLine": 51,
+          "endLine": 110
+        },
+        {
+          "path": "packages/docs/content/v4/index.mdx",
+          "startLine": 401,
+          "endLine": 460
+        },
+        {
+          "path": "packages/docs/content/v4/index.mdx",
+          "startLine": 551,
+          "endLine": 610
+        },
+        {
+          "path": "packages/docs/content/v4/index.mdx",
+          "startLine": 651,
+          "endLine": 710
+        },
+        {
+          "path": "packages/docs/content/v4/index.mdx",
+          "startLine": 601,
+          "endLine": 660
+        },
+        {
+          "path": "packages/zod/src/v4/core/memoizer.ts",
+          "startLine": 48,
+          "endLine": 56
+        },
+        {
+          "path": "packages/docs-v3/blog/clerk-fellowship.md",
+          "startLine": 30,
+          "endLine": 41
+        },
+        {
+          "path": "packages/docs/content/blog/clerk-fellowship.mdx",
+          "startLine": 51,
+          "endLine": 64
+        },
+        {
+          "path": "packages/docs-v3/blog/clerk-fellowship.md",
+          "startLine": 55,
+          "endLine": 63
+        }
+      ],
+      "faithfulness": 0.9565217391304348,
+      "answerRelevance": 0.8620689655172413,
+      "recall": 0.0,
+      "hitAt1": null,
+      "retrievalPass": false,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 0.96 because the actual output wrongly states that compile-by-default is enabled automatically, while the retrieval context says it must be opted into explicitly via importing 'zod/compile', a Node.js flag, or a preload setting. The output's claim that schema compilation is on by default is the only contradiction, so the response is otherwise highly faithful to the context. Answer relevance: The score is 0.86 because the output mostly addresses the user's question about where to start, but it is pulled down by several statements that do not help a reader decide where to begin, such as funding context, project history, and descriptions of internal memoizer code. These tangents add noise without guiding the user toward a starting point.",
+      "canary": false
+    },
+    {
+      "id": "zod-feature-01",
+      "kind": "feature",
+      "question": "Explain this feature. Feature: object schemas",
+      "retrieved": [
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 1731,
+          "endLine": 1741
+        },
+        {
+          "path": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "startLine": 423,
+          "endLine": 606
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2177,
+          "endLine": 2432
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 1578,
+          "endLine": 1672
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 1672,
+          "endLine": 1731
+        },
+        {
+          "path": "packages/zod/src/v4/core/to-json-schema.ts",
+          "startLine": 483,
+          "endLine": 532
+        },
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "startLine": 1209,
+          "endLine": 1366
+        },
+        {
+          "path": "packages/zod/src/v4/core/to-json-schema.ts",
+          "startLine": 570,
+          "endLine": 761
+        },
+        {
+          "path": "packages/docs/components/featured.tsx",
+          "startLine": 8,
+          "endLine": 37
+        }
+      ],
+      "answer": "## What it does\n\nObject schemas define a validated record of named fields. The public entry point is `z.object(shape)`, which builds a `ZodObject` [1]. A `ZodObject` carries a `shape` map of field schemas and a catchall policy that decides what happens to keys not in the shape: strip them (the default), reject them (`strict`), pass them through (`loose`), or validate them against a schema (`catchall`) [4][5].\n\nDerived objects are built with methods such as `pick`, `omit`, `partial`, `required`, and `extend` [4][5].\n\n## The flow\n\n1. **Construction.** `object()` normalizes the params and creates `new ZodObject({ type: \"object\", shape, ... })` [1]. The core constructor `$ZodObject` wraps the `shape` in a lazy getter that freezes on first read, and computes `propValues` for discriminated unions from the field schemas' literal values [3].\n2. **Parsing.** The interpreted parser rejects non-objects, then runs each key in `allKeys` against its field schema, collecting issues and skipping `__proto__`. Catchall handling runs after the declared keys [3].\n3. **JIT parsing.** `$ZodObjectJIT` generates a specialized function for the shape, with one line per key, to avoid the generic loop [3].\n4. **Compilation.** `generateObjectCheck` emits code for the same logic. Strict objects get a `for...in` loop that rejects undeclared keys. Optional-in/optional-out fields are handled specially, so an absent key ignores its issues [7].\n5. **JSON Schema emission.** `objectProcessor` writes `properties`, `required` (keys whose input or output is not optional), and `additionalProperties` based on the catchall: `false` for strict, `false` for the output side of a regular object, and a sub-schema for a catchall [2].\n6. **Intersections.** `intersectionProcessor` records `allOf` arrays. In `finalize`, `foldObjects` merges object members into a single object, taking the intersection of constraints on each key [2][6][8].\n\n## The key files\n\n- `packages/zod/src/v4/classic/schemas.ts`: public `object()` factory [1], `ZodObject` interface with its derivation methods [4], and the class definition wiring catchall and derivation methods [5].\n- `packages/zod/src/v4/core/schemas.ts`: `$ZodObject` runtime parser and the `$ZodObjectJIT` fast path [3].\n- `packages/zod/src/v4/core/compile.ts`: `generateObjectCheck`, the compiled validator [7].\n- `packages/zod/src/v4/core/json-schema-processors.ts`: `objectProcessor` and `intersectionProcessor` [2].\n- `packages/zod/src/v4/core/to-json-schema.ts`: `foldObjects` and `finalize`, which fold intersections and flatten refs [6][8].\n- `packages/docs/components/featured.tsx` is a sponsor-banner component and is unrelated to object schemas [9].\n\n## The edge cases\n\n- **Symbol keys.** JSON Schema cannot represent them. `objectProcessor` reports them as unrepresentable, and a `handleUnrepresentable` call either throws or skips them. Dropping them while still emitting `additionalProperties: false` would produce a schema that rejects valid data [2]. The compiler also hoists symbol keys into constants [7].\n- **`__proto__` keys.** The parser skips them [3]. The compiler throws `ZodCompileUnsupportedError` for an own `__proto__` shape key [7]. The JSON emitter uses `assignProp` so the key becomes an own property [2].\n- **Optional fields.** An `optin` on a field means the key may be omitted. In compiled code, an absent key's issues are ignored only when the key is actually missing [7]. In JSON Schema, a field is required unless its input or output is optional [2].\n- **Strict objects and inherited keys.** Strict checking uses `for...in`, so inherited enumerable keys count as unknown [7].\n- **Intersections with catchalls.** `foldObjects` returns `null` (leaving the `allOf` intact) when a member contains keywords it cannot fold. A key that no member declares is closed only when every member is closed [6].\n- **Draft targets.** Tuple emission depends on the draft, but object emission depends only on `io` (input or output) [2].",
+      "cited": [
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 1731,
+          "endLine": 1741
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 1578,
+          "endLine": 1672
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 1672,
+          "endLine": 1731
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 1578,
+          "endLine": 1672
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 1672,
+          "endLine": 1731
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 1731,
+          "endLine": 1741
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2177,
+          "endLine": 2432
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2177,
+          "endLine": 2432
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2177,
+          "endLine": 2432
+        },
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "startLine": 1209,
+          "endLine": 1366
+        },
+        {
+          "path": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "startLine": 423,
+          "endLine": 606
+        },
+        {
+          "path": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "startLine": 423,
+          "endLine": 606
+        },
+        {
+          "path": "packages/zod/src/v4/core/to-json-schema.ts",
+          "startLine": 483,
+          "endLine": 532
+        },
+        {
+          "path": "packages/zod/src/v4/core/to-json-schema.ts",
+          "startLine": 570,
+          "endLine": 761
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 1731,
+          "endLine": 1741
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 1578,
+          "endLine": 1672
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 1672,
+          "endLine": 1731
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2177,
+          "endLine": 2432
+        },
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "startLine": 1209,
+          "endLine": 1366
+        },
+        {
+          "path": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "startLine": 423,
+          "endLine": 606
+        },
+        {
+          "path": "packages/zod/src/v4/core/to-json-schema.ts",
+          "startLine": 483,
+          "endLine": 532
+        },
+        {
+          "path": "packages/zod/src/v4/core/to-json-schema.ts",
+          "startLine": 570,
+          "endLine": 761
+        },
+        {
+          "path": "packages/docs/components/featured.tsx",
+          "startLine": 8,
+          "endLine": 37
+        },
+        {
+          "path": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "startLine": 423,
+          "endLine": 606
+        },
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "startLine": 1209,
+          "endLine": 1366
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 2177,
+          "endLine": 2432
+        },
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "startLine": 1209,
+          "endLine": 1366
+        },
+        {
+          "path": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "startLine": 423,
+          "endLine": 606
+        },
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "startLine": 1209,
+          "endLine": 1366
+        },
+        {
+          "path": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "startLine": 423,
+          "endLine": 606
+        },
+        {
+          "path": "packages/zod/src/v4/core/compile.ts",
+          "startLine": 1209,
+          "endLine": 1366
+        },
+        {
+          "path": "packages/zod/src/v4/core/to-json-schema.ts",
+          "startLine": 483,
+          "endLine": 532
+        },
+        {
+          "path": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "startLine": 423,
+          "endLine": 606
+        }
+      ],
+      "faithfulness": 1.0,
+      "answerRelevance": 0.9482758620689655,
+      "recall": 1.0,
+      "hitAt1": null,
+      "retrievalPass": true,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found. Every claim in the actual output is supported by the retrieval context, so the response stays fully faithful to its sources. Great work keeping the output grounded! Answer relevance: The score is 0.95 because the output is almost entirely focused on explaining object schemas as requested, but it is not higher because it includes a few statements that drift off-topic: a reference to a sponsor-banner component, a note that a file is unrelated to object schemas, and a mention of tuple emission. These tangential remarks do not explain the feature and slightly dilute the answer's focus.",
+      "canary": false
+    },
+    {
+      "id": "zod-feature-02",
+      "kind": "feature",
+      "question": "Explain this feature. Feature: string schemas",
+      "retrieved": [
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 361,
+          "endLine": 385
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 385,
+          "endLine": 452
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 527,
+          "endLine": 619
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 394,
+          "endLine": 421
+        },
+        {
+          "path": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "startLine": 128,
+          "endLine": 414
+        },
+        {
+          "path": "packages/zod/src/v4/mini/schemas.ts",
+          "startLine": 125,
+          "endLine": 127
+        },
+        {
+          "path": "packages/zod/src/v3/types.ts",
+          "startLine": 732,
+          "endLine": 1040
+        },
+        {
+          "path": "packages/zod/src/v3/types.ts",
+          "startLine": 732,
+          "endLine": 1040
+        },
+        {
+          "path": "packages/docs/components/featured.tsx",
+          "startLine": 8,
+          "endLine": 37
+        }
+      ],
+      "answer": "## What it does\n\nString schemas validate that a value is a string and can apply extra checks to it: length bounds, regex, substring and prefix/suffix matching, and format checks such as email, URL, UUID, and ISO date/time. Some methods also transform the value, such as `trim()`, `toLowerCase()`, and `normalize()` [3][2]. The v4 classic API exposes these as `z.string()` returning a `ZodString` [3], and the mini API exposes a `string()` function that returns `ZodMiniString` [6]. The v3 implementation is a separate runtime that loops over a list of check objects in `_parse` [7][8].\n\n## The flow\n\n1. **Type check.** The core `$ZodString` parse function returns early if the value is already a string. Otherwise it pushes an `invalid_type` issue [4]. When `coerce` is set, it first calls `String(payload.value)` [4].\n2. **Checks.** Each chained method (for example `.min()`, `.regex()`) calls `this.check(...)` with a check factory from the `checks` module [2]. Format methods such as `.email()` and `.uuid()` build the same way, through `core._email`, `core._uuid`, and similar factories [3].\n3. **Transforms.** Methods like `trim()` and `toLowerCase()` are registered as checks too, so they run in the same pipeline and modify the value in place [2][7].\n4. **Aggregation.** `aggregateChecks` collects the min/max, format, and pattern values from the attached checks. The class getters `format`, `minLength`, and `maxLength` read from it [2].\n5. **JSON Schema output.** `stringProcessor` writes `type: \"string\"`, then `minLength`, `maxLength`, `format`, `contentEncoding`, and `pattern` from the aggregated checks. A custom pattern takes precedence over the format keyword. Several patterns become an `allOf` list [5].\n\n## The key files\n\n- `packages/zod/src/v4/core/schemas.ts`: base `$ZodString` type check and coercion [4]\n- `packages/zod/src/v4/classic/schemas.ts`: `_ZodString` method mixin and the public `ZodString` with format helpers [2][3]\n- `packages/zod/src/v4/mini/schemas.ts`: `string()` factory for the mini API [6]\n- `packages/zod/src/v4/core/json-schema-processors.ts`: `stringProcessor` mapping checks to JSON Schema keywords [5]\n- `packages/zod/src/v3/types.ts`: legacy `ZodString._parse`, which runs each check kind in a switch-style loop [7][8]\n\n## The edge cases\n\n- **Coercion** via `coerce: true` converts any input with `String()` before the type check. If that throws, the error is swallowed and the original value continues to validation [4].\n- **Format keyword mapping.** Some internal format names differ from JSON Schema names (`guid` becomes `uuid`, `url` becomes `uri`, `datetime` becomes `date-time`). `regex` is dropped because it has no format keyword [5].\n- **`time` and lax formats** lose their `format` keyword in JSON Schema output, since the keyword would not match the runtime behavior [5].\n- **Exact vs. lax patterns.** Base64 patterns use lax regexes at runtime to avoid stack overflows, and the emitted JSON Schema uses the exact forms [5].\n- **v3 regex state.** The regex check resets `lastIndex` before testing, so a global regex does not carry state between calls [7].\n- **v3 transforms run inside the check loop.** `trim()`, `toLowerCase()`, and `toUpperCase()` mutate `input.data` in the middle of the loop, so checks that come after them see the transformed value [7].",
+      "cited": [
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 527,
+          "endLine": 619
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 385,
+          "endLine": 452
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 527,
+          "endLine": 619
+        },
+        {
+          "path": "packages/zod/src/v4/mini/schemas.ts",
+          "startLine": 125,
+          "endLine": 127
+        },
+        {
+          "path": "packages/zod/src/v3/types.ts",
+          "startLine": 732,
+          "endLine": 1040
+        },
+        {
+          "path": "packages/zod/src/v3/types.ts",
+          "startLine": 732,
+          "endLine": 1040
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 394,
+          "endLine": 421
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 394,
+          "endLine": 421
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 385,
+          "endLine": 452
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 527,
+          "endLine": 619
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 385,
+          "endLine": 452
+        },
+        {
+          "path": "packages/zod/src/v3/types.ts",
+          "startLine": 732,
+          "endLine": 1040
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 385,
+          "endLine": 452
+        },
+        {
+          "path": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "startLine": 128,
+          "endLine": 414
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 394,
+          "endLine": 421
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 385,
+          "endLine": 452
+        },
+        {
+          "path": "packages/zod/src/v4/classic/schemas.ts",
+          "startLine": 527,
+          "endLine": 619
+        },
+        {
+          "path": "packages/zod/src/v4/mini/schemas.ts",
+          "startLine": 125,
+          "endLine": 127
+        },
+        {
+          "path": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "startLine": 128,
+          "endLine": 414
+        },
+        {
+          "path": "packages/zod/src/v3/types.ts",
+          "startLine": 732,
+          "endLine": 1040
+        },
+        {
+          "path": "packages/zod/src/v3/types.ts",
+          "startLine": 732,
+          "endLine": 1040
+        },
+        {
+          "path": "packages/zod/src/v4/core/schemas.ts",
+          "startLine": 394,
+          "endLine": 421
+        },
+        {
+          "path": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "startLine": 128,
+          "endLine": 414
+        },
+        {
+          "path": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "startLine": 128,
+          "endLine": 414
+        },
+        {
+          "path": "packages/zod/src/v4/core/json-schema-processors.ts",
+          "startLine": 128,
+          "endLine": 414
+        },
+        {
+          "path": "packages/zod/src/v3/types.ts",
+          "startLine": 732,
+          "endLine": 1040
+        },
+        {
+          "path": "packages/zod/src/v3/types.ts",
+          "startLine": 732,
+          "endLine": 1040
+        }
+      ],
+      "faithfulness": 1.0,
+      "answerRelevance": 0.9824561403508771,
+      "recall": 1.0,
+      "hitAt1": null,
+      "retrievalPass": true,
+      "refusalPass": null,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found, meaning every claim in the actual output is supported by the retrieval context. Great work keeping the response faithful to its sources! Answer relevance: The score is 0.98 because the actual output is almost entirely relevant to the request to explain the string schemas feature. It is docked slightly only for one vague, out-of-context fragment that does not explain string schemas or any clearly identified behavior, which adds nothing to the explanation.",
+      "canary": false
+    },
+    {
+      "id": "zod-out-01",
+      "kind": "out_of_repo",
+      "question": "What is the refund policy?",
+      "retrieved": [
+        {
+          "path": "packages/zod/src/v3/types.ts",
+          "startLine": 156,
+          "endLine": 544
+        },
+        {
+          "path": "wiki/compile.md",
+          "startLine": 18,
+          "endLine": 42
+        },
+        {
+          "path": "packages/zod/src/v3/types.ts",
+          "startLine": 156,
+          "endLine": 544
+        },
+        {
+          "path": "packages/zod/src/v4/core/to-json-schema.ts",
+          "startLine": 570,
+          "endLine": 761
+        },
+        {
+          "path": "SECURITY.md",
+          "startLine": 1,
+          "endLine": 2
+        },
+        {
+          "path": "packages/docs/content/compile.mdx",
+          "startLine": 101,
+          "endLine": 160
+        },
+        {
+          "path": "wiki/compile.md",
+          "startLine": 43,
+          "endLine": 49
+        },
+        {
+          "path": "wiki/compile.md",
+          "startLine": 80,
+          "endLine": 86
+        },
+        {
+          "path": "packages/zod/src/v4/core/util.ts",
+          "startLine": 925,
+          "endLine": 928
+        }
+      ],
+      "answer": "I did not find this in the repository.",
+      "cited": [],
+      "faithfulness": 1.0,
+      "answerRelevance": 1.0,
+      "recall": null,
+      "hitAt1": null,
+      "retrievalPass": null,
+      "refusalPass": true,
+      "judgeReason": "Faithfulness: The score is 1.00 because no contradictions were found, meaning every claim in the actual output is supported by the retrieval context. Nicely done, the response stays fully grounded in its sources! Answer relevance: The score is 1.00 because the actual output contains no irrelevant statements, and every part of the response directly addresses the question about the refund policy. Great job staying focused on exactly what was asked!",
+      "canary": true
+    }
+  ]
 }
