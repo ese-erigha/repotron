@@ -19,7 +19,7 @@ from evals.baseline import (
     version_mismatch,
     write_json,
 )
-from evals.golden import golden_hash, load_golden, load_golden_indexes
+from evals.golden import GoldenQuestion, golden_hash, load_golden, load_golden_indexes
 from evals.judge import AnswerJudge, Complete, GatewayModel, JudgeScores
 from evals.metrics import (
     OUT_OF_REPO,
@@ -57,14 +57,15 @@ def main() -> None:
     _finish(scores, version_map, rows)
 
 
-def score_report() -> dict[str, object]:
+def score_report(questions: list[GoldenQuestion] | None = None) -> dict[str, object]:
     token = _env("EVAL_TOKEN")
     account_id = _env("CLOUDFLARE_ACCOUNT_ID")
     openrouter_key = _env("OPENROUTER_API_KEY")
     gateway_token = _env("CF_AIG_TOKEN")
     configured = os.environ.get("EVAL_GATEWAY_ORIGIN", "").strip()
     origin = configured or GATEWAY_ORIGIN
-    questions = load_golden(ROOT / "golden")
+    if questions is None:
+        questions = load_golden(ROOT / "golden")
     records: list[dict[str, object]] = []
     scored: list[QuestionScore] = []
     faithfulness: list[float] = []

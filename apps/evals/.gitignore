@@ -2,4 +2,6 @@ report.json
 summary.json
 aa-report.json
 aa-run-*.json
+tier2-report.json
+tier2-baseline.json
 .venv

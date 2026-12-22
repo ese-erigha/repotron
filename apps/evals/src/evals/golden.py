@@ -42,6 +42,12 @@ def load_golden(directory: Path) -> list[GoldenQuestion]:
     return questions
 
 
+def load_golden_with_hold(root: Path) -> list[GoldenQuestion]:
+    live = load_golden(root / "golden")
+    held = load_golden(root / "golden" / "hold")
+    return live + held
+
+
 def load_golden_indexes(directory: Path) -> tuple[GoldenIndex, ...]:
     indexes: list[GoldenIndex] = []
     for path in sorted(directory.glob("*.yaml")):
