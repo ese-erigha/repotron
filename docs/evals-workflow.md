@@ -34,7 +34,7 @@ The score runs when the pull request changes `apps/gateway`, `packages/domain`, 
 
 `eval-nightly.yml` scores the 30 golden questions and the 30 hold questions every night, and on a manual run. The run calls the staging gateway. It stores the first Tier 2 baseline in R2. Later runs compare each question with that baseline and run a paired bootstrap. The job fails only when the confidence interval sits fully below zero and the drop is larger than the fail line.
 
-The hold files for Hono and Zod name index ids that are not on staging. The Tier 2 run exits before it asks questions when an index id is missing. Flask hold uses the live Flask index.
+The hold files use the same index ids as the live golden set. The Tier 2 run exits before it asks questions when an index id is missing.
 
 ## Production review
 
