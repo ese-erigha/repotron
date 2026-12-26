@@ -17,7 +17,7 @@ The product goal is a correct answer with a citation that the user can check. Th
 3. **Phase 3 (hybrid retrieval).** BM25, Reciprocal Rank Fusion (RRF), cross-encoder rerank, and scope filters. Each step must beat the baseline.
 4. **Phase 4 (public dashboard).** Accuracy, p95 latency, and cost per question for each commit of Repotron.
 
-[features.md](features.md) lists each feature and the build order. [architecture.md](architecture.md) describes the system.
+[architecture.md](architecture.md) describes the system. [how-it-works.md](how-it-works.md) walks through the visitor path.
 
 ### 1.2 Assumptions
 
@@ -217,7 +217,7 @@ These are targets. Measure them on staging.
 
 ### Phase 1: Index and ask
 
-[phase-1-plan.md](phase-1-plan.md) holds the delivery stages with each manual step, the schema, the routes, the staging checks, and the business constraints.
+Phase 1 is complete on staging. A public repository indexes, and a question returns a cited answer.
 
 - [x] Add the pnpm workspace, the uv project of the indexer, and the shared packages.
 - [x] Deploy the web app as an assets-only Worker that calls the gateway with CORS.

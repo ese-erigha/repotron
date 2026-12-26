@@ -2,7 +2,7 @@
 
 ## 1. Summary
 
-Repotron runs on Cloudflare. Three TypeScript Workers and one Python container do the work. [phase-1-plan.md](phase-1-plan.md) holds the completed Phase 1 detail. The eval gate is in `.github/workflows/eval.yml`.
+Repotron runs on Cloudflare. Three TypeScript Workers and one Python container do the work. The eval gate is in `.github/workflows/eval.yml`.
 
 - `apps/web` is a static web app. An assets-only Worker serves it. It holds no API code. The browser calls the gateway over HTTPS.
 - `apps/gateway` is the public API Worker. It starts an index job and answers questions.
@@ -145,7 +145,7 @@ React and Vite. The Worker `repotron-staging-web` serves the Vite client build a
 
 The ask screen reads the answer stream with `fetch` and a stream reader. The citation panel renders the `retrieval` event before the first token.
 
-**Local run.** `pnpm --filter web dev` serves the app at `http://localhost:5173`. The Vite dev server answers `/api/v1` from `apps/web/fixtures`, so the app needs no gateway and no Cloudflare resource. The deployed build calls the gateway. [phase-1-ui-plan.md](phase-1-ui-plan.md), section 12, lists the fixture repositories and the links that show each state.
+**Local run.** `pnpm --filter web dev` serves the app at `http://localhost:5173`. The Vite dev server answers `/api/v1` from `apps/web/fixtures`, so the app needs no gateway and no Cloudflare resource. The deployed build calls the gateway. The fixture files live in `apps/web/fixtures`.
 
 ### Tier 2: Public API Worker (`apps/gateway`)
 
@@ -153,7 +153,7 @@ Hono. One controller for each route group. One use case for each action.
 
 **CORS.** The `cors` middleware from Hono allows one origin, `APP_ORIGIN`, the web Worker URL. It allows `GET`, `POST`, and the `Content-Type` header. It exposes `Retry-After`. The API sets no cookie, so it allows no credentials.
 
-**Agent tools.** `POST /mcp` serves `start_index`, `read_index`, and `ask`. The caller sends `Authorization: Bearer` with `MCP_TOKEN` or `MCP_PUBLIC_TOKEN`. `MCP_PUBLIC_TOKEN` allows 30 tool calls an hour for every caller together. `tools/list` and `initialize` do not count. `MCP_TOKEN` does not use that cap. The dashboard is not a tool. A missing pair rejects `/mcp` and leaves the website working. The README prints `MCP_PUBLIC_TOKEN`. Do not publish `MCP_TOKEN`.
+**Agent tools.** `POST /mcp` serves `start_index`, `read_index`, and `ask`. The caller sends `Authorization: Bearer` with `MCP_TOKEN` or `MCP_PUBLIC_TOKEN`. The body is JSON-RPC 2.0. The response is JSON. `MCP_PUBLIC_TOKEN` allows 30 tool calls an hour for every caller together. `tools/list` and `initialize` do not count. `MCP_TOKEN` does not use that cap. The dashboard is not a tool. A missing pair rejects `/mcp` and leaves the website working. The README prints `MCP_PUBLIC_TOKEN`. Do not publish `MCP_TOKEN`. Each tool result includes MCP `content` and the structured fields.
 
 **Index request.**
 
@@ -386,8 +386,8 @@ One environment: staging. Each resource name is `repotron-staging-<role>`, such 
   3. Create each missing CI resource: the R2 bucket, the Vectorize index with its metadata indexes, and the AI Gateway.
   4. Deploy the pipeline, then the gateway. The gateway binds a Workflow of the pipeline. The pipeline deploy builds the indexer image, so the runner needs Docker.
 - `.github/workflows/deploy-web.yml` runs on a push to `develop` when `apps/web`, `packages/domain`, or the lockfile changes. It checks the web package and deploys `repotron-staging-web`. A web-only change does not run the staging workflow.
-- The eval job runs `apps/evals` against staging. It fails on a regression. A pipeline or indexer pull request rebuilds the fixture index on a preview pipeline before that score. [evals-workflow.md](evals-workflow.md) describes that job.
-- Manual setup: the Cloudflare API token, the D1 database, the Turnstile widget, the GitHub token, the OpenRouter key, the R2 API keys, and the Worker secrets. Each one gives a value that goes into the code or into a secret. [phase-1-plan.md](phase-1-plan.md), section 7, gives the delivery stages and each manual step.
+- The eval job runs `apps/evals` against staging. It fails on a regression. A pipeline or indexer pull request rebuilds the fixture index on a preview pipeline before that score. `.github/workflows/eval.yml` describes that job.
+- Manual setup: the Cloudflare API token, the D1 database, the Turnstile widget, the GitHub token, the OpenRouter key, the R2 API keys, and the Worker secrets. Each one gives a value that goes into the code or into a secret.
 
 ### Why these Cloudflare products
 
@@ -404,8 +404,6 @@ One environment: staging. Each resource name is `repotron-staging-<role>`, such 
 ---
 
 ## 8. Repository layout
-
-[phase-1-plan.md](phase-1-plan.md), section 4, holds the full Phase 1 tree.
 
 ```text
 repotron/

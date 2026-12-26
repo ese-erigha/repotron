@@ -1,14 +1,9 @@
 import assert from 'node:assert/strict'
-import { describe, it, mock } from 'node:test'
+import { describe, it } from 'node:test'
 import { ERROR_CODE, RATE_LIMIT_KIND } from 'repotron-domain'
 
-mock.module('agents/mcp/server', {
-  namedExports: {
-    createMcpHandler: () => async () => new Response('mcp', { status: 200 }),
-  },
-})
-
-const { handleMcp } = await import('./handle-mcp.ts')
+import { handleMcp } from './handle-mcp.ts'
+import { MCP_TOOL } from './mcp-server.ts'
 
 const gatewayEnv = {
   APP_ORIGIN: 'https://repotron.example',
@@ -34,11 +29,17 @@ describe('handleMcp', () => {
     assert.equal(body.error.message, 'The MCP token is not set.')
   })
 
-  it('when the public token lists tools, then the limiter is not called', async () => {
+  it('when the public token lists tools without an accept header, then the route returns JSON', async () => {
     const limiter = recordingLimiter(true)
     const response = await postMcp(limiter.binding, 'public-token', 'tools/list')
+    const body = (await response.json()) as { result: { tools: { name: string }[] } }
 
     assert.equal(response.status, 200)
+    assert.equal(response.headers.get('content-type')?.includes('application/json'), true)
+    assert.deepEqual(
+      body.result.tools.map((tool) => tool.name),
+      [MCP_TOOL.startIndex, MCP_TOOL.readIndex, MCP_TOOL.ask],
+    )
     assert.deepEqual(limiter.names, [])
   })
 
@@ -67,6 +68,15 @@ describe('handleMcp', () => {
 
     assert.equal(response.status, 200)
     assert.deepEqual(limiter.names, [])
+  })
+
+  it('when the request is not POST, then the route returns 405', async () => {
+    const request = new Request('https://gateway.example/mcp', {
+      headers: { Authorization: 'Bearer public-token' },
+    })
+    const response = await handleMcp(request, { ...gatewayEnv, RATE_LIMITER: recordingLimiter(true).binding }, { waitUntil() {} })
+
+    assert.equal(response.status, 405)
   })
 })
 

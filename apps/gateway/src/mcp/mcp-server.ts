@@ -1,5 +1,4 @@
-import { McpServer } from '@modelcontextprotocol/server'
-import { citationSchema, indexViewSchema, QUESTION_MAX_CHARS } from 'repotron-domain'
+import { citationSchema, ERROR_CODE, indexViewSchema, QUESTION_MAX_CHARS, type Citation, type IndexView } from 'repotron-domain'
 import { z } from 'zod'
 
 import { log } from 'log'
@@ -11,91 +10,179 @@ import { RequestError } from '../http-error.ts'
 import { collectAnswer } from './collect-answer.ts'
 import { mcpRemoteIp } from './mcp-call.ts'
 
+export const MCP_TOOL = {
+  startIndex: 'start_index',
+  readIndex: 'read_index',
+  ask: 'ask',
+} as const
+
+export type McpToolResult = {
+  answer: string
+  index: IndexView | null
+  questionId: string | null
+  citations: Citation[]
+}
+
+export type McpCallResult = McpToolResult & {
+  content: { type: 'text'; text: string }[]
+  structuredContent: McpToolResult
+  isError: boolean
+}
+
+const NO_CITATIONS: Citation[] = []
 const askResultSchema = z.object({
   questionId: z.string(),
   answer: z.string(),
   citations: z.array(citationSchema),
 })
 
-export function createRepotronServer(): McpServer {
-  const server = new McpServer({ name: 'repotron', version: '1.0.0' })
-  registerStartIndex(server)
-  registerReadIndex(server)
-  registerAsk(server)
-  return server
+export async function dispatchMcp(input: {
+  id: unknown
+  method: string
+  params: unknown
+}): Promise<Record<string, unknown>> {
+  if (input.method === 'initialize') return rpcResult(input.id, serverInfo())
+  if (input.method === 'tools/list') return rpcResult(input.id, toolList())
+  if (input.method !== 'tools/call') return rpcError(input.id, -32601, 'The method is unknown.')
+  const params = asRecord(input.params)
+  const result = await callMcpTool({
+    name: textField(params, 'name'),
+    args: asRecord(params.arguments),
+  })
+  return rpcResult(input.id, result)
 }
 
-function registerStartIndex(server: McpServer): void {
-  server.registerTool(
-    'start_index',
-    {
-      title: 'Start an index',
-      description:
-        'Start an index for a public GitHub repository. Returns the existing index when that commit is already known. Call read_index until status is ready.',
-      inputSchema: z.object({ url: z.string().trim().url() }),
-      outputSchema: z.object({ index: indexViewSchema }),
-    },
-    async ({ url }) =>
-      toolResult(z.object({ index: indexViewSchema }), async () => {
-        const result = await startPublicIndex({ url, remoteIp: mcpRemoteIp() })
-        return { index: result.index }
-      }),
-  )
+export async function callMcpTool(input: { name: string; args: Record<string, unknown> }): Promise<McpCallResult> {
+  if (input.name === MCP_TOOL.startIndex) return startIndex(input.args)
+  if (input.name === MCP_TOOL.readIndex) return readOneIndex(input.args)
+  if (input.name === MCP_TOOL.ask) return askOneQuestion(input.args)
+  return wrap(stopResult('The tool is unknown.'), true)
 }
 
-function registerReadIndex(server: McpServer): void {
-  server.registerTool(
-    'read_index',
-    {
-      title: 'Read an index',
-      description: 'Read one index. Call again until status is ready. This call does not wait for the index job.',
-      inputSchema: z.object({ indexId: z.string().trim().min(1) }),
-      outputSchema: z.object({ index: indexViewSchema }),
-    },
-    async ({ indexId }) =>
-      toolResult(z.object({ index: indexViewSchema }), async () => ({ index: await readIndex(indexId) })),
-  )
+async function startIndex(args: Record<string, unknown>): Promise<McpCallResult> {
+  const url = textField(args, 'url')
+  if (url === '') return wrap(stopResult('The repository link is invalid.'), true)
+  return runTool(async () => {
+    const result = await startPublicIndex({ url, remoteIp: mcpRemoteIp() })
+    return indexResult(result.index)
+  })
 }
 
-function registerAsk(server: McpServer): void {
-  server.registerTool(
-    'ask',
-    {
-      title: 'Ask a question',
-      description: 'Ask one question about a ready index. Returns the answer, the citations, and the saved answer id.',
-      inputSchema: z.object({
-        indexId: z.string().trim().min(1),
-        question: z.string().trim().min(1).max(QUESTION_MAX_CHARS),
-      }),
-      outputSchema: askResultSchema,
-    },
-    async ({ indexId, question }) =>
-      toolResult(askResultSchema, async () => {
-        const stream = await askQuestion({
-          indexId,
-          body: { question },
-          remoteIp: mcpRemoteIp(),
-          evalToken: '',
-          retrieval: '',
-        })
-        return collectAnswer(await new Response(stream).text())
-      }),
-  )
+async function readOneIndex(args: Record<string, unknown>): Promise<McpCallResult> {
+  const indexId = textField(args, 'indexId')
+  if (indexId === '') return wrap(stopResult('The index does not exist.'), true)
+  return runTool(async () => indexResult(await readIndex(indexId)))
 }
 
-async function toolResult<T extends Record<string, unknown>>(
-  schema: z.ZodType<T>,
-  run: () => Promise<T>,
-): Promise<{ content: { type: 'text'; text: string }[]; structuredContent?: T; isError?: boolean }> {
-  try {
-    const result = schema.parse(await run())
+async function askOneQuestion(args: Record<string, unknown>): Promise<McpCallResult> {
+  const indexId = textField(args, 'indexId')
+  const question = textField(args, 'question')
+  if (indexId === '' || question === '' || question.length > QUESTION_MAX_CHARS) {
+    return wrap(stopResult('The request is invalid.'), true)
+  }
+  return runTool(async () => {
+    const stream = await askQuestion({
+      indexId,
+      body: { question },
+      remoteIp: mcpRemoteIp(),
+      evalToken: '',
+      retrieval: '',
+    })
+    const collected = askResultSchema.parse(collectAnswer(await new Response(stream).text()))
     return {
-      content: [{ type: 'text', text: JSON.stringify(result) }],
-      structuredContent: result,
+      answer: collected.answer,
+      index: null,
+      questionId: collected.questionId,
+      citations: collected.citations,
     }
+  })
+}
+
+async function runTool(run: () => Promise<McpToolResult>): Promise<McpCallResult> {
+  try {
+    return wrap(await run())
   } catch (error) {
     if (!(error instanceof RequestError)) log.error('mcp_tool_failed', error)
     const message = error instanceof RequestError ? error.message : 'Something went wrong.'
-    return { isError: true, content: [{ type: 'text', text: message }] }
+    return wrap(stopResult(message), true)
   }
+}
+
+function indexResult(index: IndexView): McpToolResult {
+  const view = indexViewSchema.parse(index)
+  return {
+    answer: view.status,
+    index: view,
+    questionId: null,
+    citations: NO_CITATIONS,
+  }
+}
+
+function stopResult(answer: string): McpToolResult {
+  return {
+    answer,
+    index: null,
+    questionId: null,
+    citations: NO_CITATIONS,
+  }
+}
+
+function wrap(result: McpToolResult, isError = false): McpCallResult {
+  return {
+    ...result,
+    content: [{ type: 'text', text: result.answer }],
+    structuredContent: result,
+    isError,
+  }
+}
+
+function serverInfo(): Record<string, unknown> {
+  const info = { name: 'repotron', version: '1' }
+  const capabilities = { tools: {} }
+  return { protocolVersion: '2024-11-05', capabilities, serverInfo: info }
+}
+
+function toolList(): Record<string, unknown> {
+  const tools = [
+    toolSpec(MCP_TOOL.startIndex, { url: { type: 'string' } }, ['url']),
+    toolSpec(MCP_TOOL.readIndex, { indexId: { type: 'string' } }, ['indexId']),
+    toolSpec(MCP_TOOL.ask, { indexId: { type: 'string' }, question: { type: 'string' } }, ['indexId', 'question']),
+  ]
+  return { tools }
+}
+
+function toolSpec(
+  name: string,
+  properties: Record<string, { type: string }>,
+  required: string[],
+): Record<string, unknown> {
+  const schema = { type: 'object', properties, required }
+  return { name, inputSchema: schema }
+}
+
+function rpcResult(id: unknown, result: unknown): Record<string, unknown> {
+  return { jsonrpc: '2.0', id, result }
+}
+
+function rpcError(id: unknown, code: number, message: string): Record<string, unknown> {
+  return { jsonrpc: '2.0', id, error: { code, message } }
+}
+
+export async function readRpc(request: Request): Promise<{ id: unknown; method: string; params: unknown }> {
+  try {
+    const body = asRecord(await request.json())
+    return { id: body.id ?? null, method: textField(body, 'method'), params: body.params }
+  } catch {
+    throw new RequestError(400, ERROR_CODE.validationFailed, 'The request is invalid.')
+  }
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  if (typeof value !== 'object' || value === null) return {}
+  return value as Record<string, unknown>
+}
+
+function textField(record: Record<string, unknown>, name: string): string {
+  const value = record[name]
+  return typeof value === 'string' ? value : ''
 }
