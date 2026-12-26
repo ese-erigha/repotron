@@ -87,6 +87,38 @@ def test_when_a_file_matches_a_skip_rule_then_the_walk_omits_it(
     assert paths == ["kept.py"]
 
 
+def test_when_a_readme_is_an_in_repo_symlink_then_the_walk_reads_the_target(
+    tmp_path: Path,
+) -> None:
+    payload = io.BytesIO()
+    with tarfile.open(fileobj=payload, mode="w") as archive:
+        _add_file(archive, "pkg/README.md", b"Zod is a validation library.\n")
+        link = tarfile.TarInfo("README.md")
+        link.type = tarfile.SYMTYPE
+        link.linkname = "pkg/README.md"
+        archive.addfile(link)
+    extract_tarball(payload.getvalue(), tmp_path)
+    files = {path: text for path, text, _language in walk_files(tmp_path)}
+    assert files["README.md"] == "Zod is a validation library.\n"
+
+
+def test_when_a_symlink_leaves_the_folder_then_extraction_fails(tmp_path: Path) -> None:
+    payload = io.BytesIO()
+    with tarfile.open(fileobj=payload, mode="w") as archive:
+        link = tarfile.TarInfo("README.md")
+        link.type = tarfile.SYMTYPE
+        link.linkname = "../outside.md"
+        archive.addfile(link)
+    with pytest.raises(TarballError):
+        extract_tarball(payload.getvalue(), tmp_path)
+
+
+def _add_file(archive: tarfile.TarFile, name: str, data: bytes) -> None:
+    info = tarfile.TarInfo(name)
+    info.size = len(data)
+    archive.addfile(info, io.BytesIO(data))
+
+
 def test_when_a_tar_member_leaves_the_folder_then_extraction_fails(tmp_path: Path) -> None:
     payload = io.BytesIO()
     with tarfile.open(fileobj=payload, mode="w") as archive:

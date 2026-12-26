@@ -41,8 +41,11 @@ def extract_tarball(payload: bytes, destination: Path) -> None:
     destination.mkdir(parents=True, exist_ok=True)
     root = destination.resolve()
     with tarfile.open(fileobj=io.BytesIO(payload), mode="r:*") as archive:
-        for member in archive.getmembers():
+        members = archive.getmembers()
+        for member in members:
             _extract_member(archive, member, root)
+        for member in members:
+            _extract_symlink(member, root)
 
 
 def _extract_member(archive: tarfile.TarFile, member: tarfile.TarInfo, root: Path) -> None:
@@ -62,3 +65,22 @@ def _extract_member(archive: tarfile.TarFile, member: tarfile.TarInfo, root: Pat
         return
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(source.read())
+
+
+def _extract_symlink(member: tarfile.TarInfo, root: Path) -> None:
+    if not member.issym():
+        return
+    link = _inside_root(root / member.name, root)
+    target = _inside_root(link.parent / member.linkname, root)
+    if not target.is_file():
+        return
+    link.parent.mkdir(parents=True, exist_ok=True)
+    link.write_bytes(target.read_bytes())
+
+
+def _inside_root(path: Path, root: Path) -> Path:
+    resolved = path.resolve()
+    if not resolved.is_relative_to(root):
+        logger.error("tarball_failed unsafe_path=%s", path)
+        raise TarballError("The repository archive contains an unsafe path.")
+    return resolved

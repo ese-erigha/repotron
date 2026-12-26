@@ -52,7 +52,7 @@ export async function askQuestion(input: AskQuestionInput): Promise<ReadableStre
     preset === PRESET.startHere
       ? getRepositories().sourceChunks.listPaths({ indexId: row.id, limit: START_HERE_MAX_PATHS })
       : Promise.resolve([]),
-    questionNeedsReadme(question, preset) ? listReadme(row.id) : Promise.resolve([]),
+    questionNeedsReadme(question, preset) ? listReadme(row.id, repository.name) : Promise.resolve([]),
   ])
   const chunks = prependReadme(found, readme)
   return openAnswerStream({
@@ -100,12 +100,36 @@ async function retrieveQuestionChunks(
   return retrieveAnswerChunks(indexId, question)
 }
 
-function listReadme(indexId: string): Promise<SourceChunkRecord[]> {
-  return getRepositories().sourceChunks.listByPath({
+async function listReadme(indexId: string, repositoryName: string): Promise<SourceChunkRecord[]> {
+  const root = await getRepositories().sourceChunks.listByPath({
     indexId,
     path: README_FILE,
     maxStartLine: README_MAX_START_LINE,
   })
+  if (root.length > 0) return root
+  const nested = await getRepositories().sourceChunks.listNestedReadmes({
+    indexId,
+    maxStartLine: README_MAX_START_LINE,
+  })
+  return asRootReadme(nested, repositoryName)
+}
+
+function asRootReadme(chunks: SourceChunkRecord[], repositoryName: string): SourceChunkRecord[] {
+  const path = preferredReadmePath(chunks, repositoryName)
+  if (path === undefined) return []
+  return chunks.filter((chunk) => chunk.path === path).map((chunk) => ({ ...chunk, path: README_FILE }))
+}
+
+function preferredReadmePath(chunks: SourceChunkRecord[], repositoryName: string): string | undefined {
+  const paths = [...new Set(chunks.map((chunk) => chunk.path))]
+  const named = `packages/${repositoryName}/README.md`
+  if (paths.includes(named)) return named
+  paths.sort((left, right) => chunkCount(chunks, right) - chunkCount(chunks, left) || left.localeCompare(right))
+  return paths[0]
+}
+
+function chunkCount(chunks: SourceChunkRecord[], path: string): number {
+  return chunks.filter((chunk) => chunk.path === path).length
 }
 
 function prependReadme(found: SourceChunkRecord[], readme: SourceChunkRecord[]): SourceChunkRecord[] {

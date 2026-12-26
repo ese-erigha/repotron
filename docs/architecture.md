@@ -367,7 +367,7 @@ The ask screen does not offer a name lookup. A person who can type the name alre
 
 - **Repository text is data.** The prompt wraps each chunk in tags after the rules. The answer contract tells the model to ignore an instruction inside a chunk. A unit test checks it in Phase 1. A golden case tests it from Phase 2.
 - **No code runs.** The indexer parses files. It does not run a build, a script, or a package install.
-- **Tarball safety.** The extract step rejects a path that leaves the target folder, and skips each symbolic link.
+- **Tarball safety.** The extract step rejects a path that leaves the target folder. It writes an in-repo symbolic link as a regular file at the link path. It skips a link whose target leaves the folder.
 - **Abuse.** Turnstile and the `RateLimiter` Durable Object guard the gateway. The size limits guard the container.
 - **CORS.** The gateway allows only the web origin. CORS does not stop a script outside a browser, so Turnstile and the rate limits stay the real guard.
 - **Index scope.** The index id comes from the route. Each Vectorize query sets the namespace. Each D1 chunk query filters on the index id. Each FTS5 query starts with the index id.

@@ -22,6 +22,7 @@ from evals.baseline import (
 from evals.golden import GoldenQuestion, golden_hash, load_golden, load_golden_indexes
 from evals.judge import AnswerJudge, Complete, GatewayModel, JudgeScores
 from evals.metrics import (
+    NOT_FOUND_ANSWER,
     OUT_OF_REPO,
     QuestionScore,
     question_hit_at_1,
@@ -198,12 +199,26 @@ def _finish(
     parsed = read_json(baseline_path)
     failed = failing_scores(scores, average_scores(parsed))
     flipped = _blocking_flips(parsed, versions, records)
+    refused = _answerable_refusals(records)
     if failed:
         print("Dropped scores: " + ", ".join(failed), file=sys.stderr)
     if flipped:
         print("Pass-to-fail rows: " + ", ".join(flipped), file=sys.stderr)
-    if failed or flipped:
+    if refused:
+        print("Answerable refusals: " + ", ".join(refused), file=sys.stderr)
+    if failed or flipped or refused:
         raise SystemExit(1)
+
+
+def _answerable_refusals(records: list[dict[str, object]]) -> list[str]:
+    refused: list[str] = []
+    for row in records:
+        if row.get("kind") == OUT_OF_REPO:
+            continue
+        answer = row.get("answer")
+        if isinstance(answer, str) and NOT_FOUND_ANSWER in answer:
+            refused.append(_row_id(row))
+    return refused
 
 
 def _blocking_flips(

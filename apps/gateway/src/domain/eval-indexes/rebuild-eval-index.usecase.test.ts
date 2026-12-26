@@ -45,17 +45,28 @@ describe('rebuildEvalIndex', () => {
     assert.equal(deleted[0]?.startsWith('eval-del-'), true)
   })
 
+  it('when the fixture index is missing, then the workflow instance id is not the index id', async () => {
+    const created: string[] = []
+    const result = await run({ created })
+    assert.equal(result.status, 201)
+    assert.equal(created.length, 1)
+    assert.equal(created[0]?.startsWith(`${INDEX_ID}-`), true)
+    assert.notEqual(created[0], INDEX_ID)
+  })
+
   it('when the indexing instance already exists, then the rebuild restarts that instance', async () => {
     const restarted: string[] = []
     const result = await run({ restarted, createError: new Error('instance already exists') })
     assert.equal(result.status, 201)
-    assert.deepEqual(restarted, [INDEX_ID])
+    assert.equal(restarted.length, 1)
+    assert.equal(restarted[0]?.startsWith(`${INDEX_ID}-`), true)
   })
 })
 
 type RunInput = {
   evalToken?: string
   written?: string[]
+  created?: string[]
   deleted?: string[]
   restarted?: string[]
   existingStatus?: string
@@ -105,7 +116,8 @@ function context(input: RunInput): GatewayContext {
       },
     },
     repositoryIndexing: {
-      create: async () => {
+      create: async (instance: { id: string }) => {
+        input.created?.push(instance.id)
         if (input.createError) throw input.createError
       },
       get: (id: string) => ({

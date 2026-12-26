@@ -81,9 +81,10 @@ async function startOrRestartWorkflow(input: {
   commitSha: string
   indexId: string
 }): Promise<void> {
+  const instanceId = `${input.indexId}-${Date.now()}`
   try {
     await getRepositoryIndexing().create({
-      id: input.indexId,
+      id: instanceId,
       params: {
         indexId: input.indexId,
         owner: input.repository.owner,
@@ -93,7 +94,7 @@ async function startOrRestartWorkflow(input: {
     })
   } catch (error) {
     if (isExistingInstance(error)) {
-      await getRepositoryIndexing().get(input.indexId).restart()
+      await getRepositoryIndexing().get(instanceId).restart()
       return
     }
     log.error('index_start_failed', input.indexId, error)
