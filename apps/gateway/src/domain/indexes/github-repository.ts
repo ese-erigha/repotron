@@ -49,6 +49,16 @@ export async function readHeadCommit(link: RepositoryLink, branch: string): Prom
   return sha
 }
 
+export async function readCommit(link: RepositoryLink, commitSha: string): Promise<string> {
+  const body = await githubJson(`/repos/${link.owner}/${link.name}/commits/${commitSha}`)
+  const sha = stringField(body, 'sha')
+  if (!sha) {
+    log.error('github_failed', `/repos/${link.owner}/${link.name}/commits/${commitSha}`, 'The commit sha is missing.')
+    throw githubUnavailable()
+  }
+  return sha
+}
+
 export async function countRepositoryFiles(link: RepositoryLink, commitSha: string): Promise<number> {
   const body = await githubJson(`/repos/${link.owner}/${link.name}/git/trees/${commitSha}?recursive=1`)
   if (body.truncated === true) {

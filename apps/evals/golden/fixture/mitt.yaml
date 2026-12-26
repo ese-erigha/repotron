@@ -1,0 +1,58 @@
+repository: developit/mitt
+commitSha: 6b41670516ed8e8b738612f60491995470aa63b3
+indexId: 78983309-6b41670516ed8e8b738612f60491995470aa63b3
+questions:
+  - id: mitt-identifier-01
+    kind: identifier
+    question: Where is the mitt function defined?
+    ranges:
+      - path: src/index.ts
+        startLine: 46
+        endLine: 123
+  - id: mitt-identifier-02
+    kind: identifier
+    question: Where is the Emitter interface declared?
+    ranges:
+      - path: src/index.ts
+        startLine: 23
+        endLine: 39
+  - id: mitt-concept-01
+    kind: concept
+    question: How does mitt register an event handler?
+    ranges:
+      - path: src/index.ts
+        startLine: 66
+        endLine: 73
+  - id: mitt-concept-02
+    kind: concept
+    question: How does mitt invoke handlers for an event type?
+    ranges:
+      - path: src/index.ts
+        startLine: 103
+        endLine: 121
+  - id: mitt-architecture-01
+    kind: architecture
+    question: How do I install mitt?
+    ranges:
+      - path: README.md
+        startLine: 30
+        endLine: 36
+  - id: mitt-start-01
+    kind: start_here
+    preset: start_here
+    ranges:
+      - path: README.md
+        startLine: 56
+        endLine: 79
+  - id: mitt-feature-01
+    kind: feature
+    preset: explain_feature
+    featureName: wildcard events
+    ranges:
+      - path: src/index.ts
+        startLine: 113
+        endLine: 120
+  - id: mitt-out-01
+    kind: out_of_repo
+    question: What is the employee vacation policy?
+    ranges: []

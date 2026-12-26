@@ -19,16 +19,18 @@ The preview uses the staging database, the staging vector index, and the staging
 
 Do not do these things in this job:
 
-- Do not deploy the pipeline or the web Worker.
+- Do not deploy the web Worker.
 - Do not apply a SQL file.
 - Do not create a second database or a second vector index.
 - Do not index Zod, Hono, or Flask again.
 
-A pull request that only changes parsing or embedding is not visible to this eval. The questions read indexes that are already built. Say that in the job log. Do not re-index inside the pull request.
+A pull request that changes `apps/pipeline` or `apps/indexer` rebuilds one fixture index. The fixture repository is `developit/mitt` at the commit in `apps/evals/golden/fixture/mitt.yaml`. The job deploys `repotron-pr-<number>-pipeline` and `repotron-pr-<number>-gateway`. The preview gateway binds the preview pipeline. The job deletes any old fixture index, builds the fixture index, and asks the fixture questions. A retrieval miss or a failed refusal fails the job. The job then deletes the fixture index. Closing the pull request deletes both preview Workers.
 
-The job timeout stays 60 minutes. One run is 30 answers plus the judge.
+The fixture path uses the staging database and the staging vector index. It does not replace the live Hono, Zod, or Flask indexes. The recent index list omits the fixture repository.
 
-The score runs when the pull request changes `apps/gateway`, `packages/domain`, `packages/db`, `apps/evals`, or `.github/workflows/eval.yml`. A docs-only change lints and skips the preview and the 30 questions. A manual run always asks the 30 questions against staging.
+The 30-question job timeout stays 60 minutes. One run is 30 answers plus the judge. The fixture job timeout is 30 minutes.
+
+The 30-question score runs when the pull request changes `apps/gateway`, `packages/domain`, `packages/db`, `apps/evals`, or `.github/workflows/eval.yml`. The fixture score runs when the pull request changes `apps/pipeline`, `apps/indexer`, the fixture golden file, the fixture harness, the eval-index routes, or `eval.yml`. A docs-only change lints and skips the preview and the questions. A manual run always asks the 30 questions against staging. A manual run does not rebuild the fixture index.
 
 ## Tier 2 nightly run
 
