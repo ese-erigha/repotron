@@ -3,6 +3,7 @@ import { EVAL_HISTORY_COUNT, evalSummarySchema, type EvalSummary } from 'repotro
 import { getEvalReports, type EvalReportList } from '../../../context.ts'
 
 const SUMMARY_PREFIX = 'evals/'
+const SUMMARY_KEY = /^evals\/[0-9a-f]+\.json$/
 
 export async function listEvalSummaries(): Promise<{ evals: EvalSummary[] }> {
   const keys = await listSummaryKeys()
@@ -32,7 +33,7 @@ function pageRequest(cursor: string | undefined): { prefix: string; cursor?: str
 
 function collectKeys(page: EvalReportList, keys: string[]): void {
   for (const object of page.objects) {
-    if (object.key.startsWith(SUMMARY_PREFIX) && object.key.endsWith('.json')) keys.push(object.key)
+    if (SUMMARY_KEY.test(object.key)) keys.push(object.key)
   }
 }
 
