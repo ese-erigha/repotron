@@ -40,7 +40,7 @@ The hold files use the same index ids as the live golden set. The Tier 2 run exi
 
 ## Production review
 
-`uv run python -m evals.review` lists recent answered questions from staging. The call needs `EVAL_TOKEN`. A person confirms a wrong answer and writes the ground-truth line ranges. `uv run python -m evals.promote candidate.json` adds that labeled question to the golden set as a canary. The promote command refuses a candidate with no line ranges.
+`uv run python -m evals.review` lists recent answered questions from staging. The call needs `EVAL_TOKEN`. The list shows the question and the answer. It marks a refusal when the question is not an `out_of_repo` canary. `uv run python -m evals.label <id>` writes `candidate.json` for a new question. A person adds the ground-truth line ranges. `uv run python -m evals.promote candidate.json` adds that labeled question to the golden set as a canary. The promote command refuses a candidate with no line ranges. The label command refuses a question that the golden set already holds.
 
 ## A/A measurement
 
