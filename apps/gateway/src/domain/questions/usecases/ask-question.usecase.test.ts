@@ -169,9 +169,9 @@ describe('askQuestion', () => {
     assert.equal(text.includes('"path":"README.md"'), true)
   })
 
-  it('when the root readme is missing, then the nested readme is returned as README.md', async () => {
+  it('when the root readme is missing, then the package readme is returned as README.md', async () => {
     const stream = await gatewayStorage.run(
-      context({ calls: { n: 0 }, allowed: true, nestedReadme: true }),
+      context({ calls: { n: 0 }, allowed: true, nestedReadme: true, repositoryName: 'zod' }),
       () =>
         askQuestion({
           indexId: '9-abc',
@@ -185,6 +185,7 @@ describe('askQuestion', () => {
 
     assert.equal(text.includes('"path":"README.md"'), true)
     assert.equal(text.includes('Zod is a validation library.'), true)
+    assert.equal(text.includes('Zod perftesting'), false)
   })
 
   it('when the question asks for a policy, then the readme is not loaded', async () => {
@@ -241,6 +242,7 @@ function context(input: {
   onVectorQuery?: () => void
   readme?: boolean
   nestedReadme?: boolean
+  repositoryName?: string
   readmeCalls?: { n: number }
 }): GatewayContext {
   globalThis.fetch = (async (url: string | URL) => {
@@ -254,7 +256,7 @@ function context(input: {
         get: async () => indexRow,
         recordQuestion: async () => undefined,
       },
-      githubRepositories: { get: async () => ({ id: '9', owner: 'owner', name: 'repo' }) },
+      githubRepositories: { get: async () => ({ id: '9', owner: 'owner', name: input.repositoryName ?? 'repo' }) },
       sourceChunks: {
         listByIds: async () => [],
         listByPath: async () => {
@@ -280,9 +282,22 @@ function context(input: {
           if (!input.nestedReadme) return []
           return [
             {
-              id: 'nested-readme',
+              id: 'tsc-readme',
               indexId: '9-abc',
               seq: 0,
+              path: 'packages/tsc/README.md',
+              language: 'markdown',
+              symbol: 'Zod perftesting',
+              kind: 'heading',
+              startLine: 1,
+              endLine: 7,
+              content: 'Zod perftesting',
+              identifiers: '',
+            },
+            {
+              id: 'nested-readme',
+              indexId: '9-abc',
+              seq: 1,
               path: 'packages/zod/README.md',
               language: 'markdown',
               symbol: 'Zod',
