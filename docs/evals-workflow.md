@@ -48,12 +48,6 @@ The hold files use the same index ids as the live golden set. The Tier 2 run exi
 
 ## Step 3: Block the merge
 
-Turn on the required status check for the Eval job on `develop` only after step 2 is green once. Until then a red check does not block the merge, and the first pull request has no baseline to compare.
+The `develop` ruleset requires these Eval checks: `Lint`, `Detect score paths`, `Reject a schema change`, `Upload the pipeline preview`, `Upload the gateway preview`, `Rebuild and score the fixture index`, and `eval`. A skipped check counts as a pass. A failed check blocks the merge.
 
-After the check is required:
-
-1. Open a pull request that sets `CONTEXT_CHUNKS` to 1.
-2. Confirm the Eval check fails.
-3. Close that pull request. Do not merge it.
-
-A merge to `develop` still deploys staging through `deploy-staging.yml`. The preview Worker exists only for the eval. Closing the pull request deletes `repotron-pr-<number>-gateway`.
+A merge to `develop` still deploys staging through `deploy-staging.yml`. The preview Workers exist only for the eval. Closing the pull request deletes `repotron-pr-<number>-gateway` and `repotron-pr-<number>-pipeline`.

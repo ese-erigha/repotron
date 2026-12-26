@@ -130,7 +130,7 @@ Owner: a person, then the agent.
 - A person reads the A/A result and accepts the generation cut and the flip fail line.
 - The agent changes the gate. A retrieval pass-to-fail fails the job. A canary pass-to-fail fails the job. A single generation flip is a warning. A net generation loss above the accepted line fails the job.
 - Mark every `out_of_repo` question as a canary.
-- A person turns on the required Eval check after the new gate is green once.
+- The `develop` ruleset requires the Eval checks. A failed check blocks the merge.
 
 Pull request: yes, for the new gate and the canary marks. Accepting the fail line is not a pull request. Turning on the required check is a GitHub setting, not a pull request.
 
