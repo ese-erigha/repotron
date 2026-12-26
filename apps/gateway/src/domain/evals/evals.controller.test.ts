@@ -63,6 +63,34 @@ describe('listEvalSummaries', () => {
       ['bbb', 'aaa'],
     )
   })
+
+  it('when the bucket also holds the tier 2 baseline, then the route returns the summaries', async () => {
+    const saved = summary('aaa', 1)
+    const bucket: EvalReportBucket = {
+      async list() {
+        return {
+          objects: [{ key: 'evals/aaa.json' }, { key: 'evals/tier2-baseline.json' }],
+          truncated: false,
+        }
+      },
+      async get(key) {
+        if (key === 'evals/tier2-baseline.json') {
+          throw new Error('The route read the tier 2 baseline.')
+        }
+        if (key !== 'evals/aaa.json') return null
+        return { json: async () => saved }
+      },
+    }
+
+    const response = await app.request('/api/v1/evals', {}, requestEnv(bucket))
+
+    assert.equal(response.status, 200)
+    const body = (await response.json()) as { evals: EvalSummary[] }
+    assert.deepEqual(
+      body.evals.map((item) => item.commitSha),
+      ['aaa'],
+    )
+  })
 })
 
 function requestEnv(bucket: EvalReportBucket): Record<string, unknown> {
