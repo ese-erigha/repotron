@@ -20,6 +20,11 @@ export default defineConfig({
         worker: 'repotron-staging-pipeline',
         exportName: 'RepositoryIndexing',
       }),
+      INDEX_DELETION: bindings.workflow({
+        name: 'repotron-staging-index-deletion',
+        worker: 'repotron-staging-pipeline',
+        exportName: 'IndexDeletion',
+      }),
       RATE_LIMITER: bindings.durableObject({
         worker: 'repotron-staging-gateway',
         exportName: 'RateLimiter',

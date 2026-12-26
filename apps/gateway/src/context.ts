@@ -15,6 +15,15 @@ export type RepositoryIndexingClient = {
   get(id: string): { restart(): Promise<void> }
 }
 
+export type IndexDeletionStart = {
+  id: string
+  params: { indexId: string }
+}
+
+export type IndexDeletionClient = {
+  create(instance: IndexDeletionStart): Promise<unknown>
+}
+
 export type EvalReportList = {
   objects: { key: string }[]
   truncated: boolean
@@ -49,6 +58,7 @@ export type GatewayContext = {
   vectors: VectorIndex
   evalReports: EvalReportBucket
   repositoryIndexing: RepositoryIndexingClient
+  indexDeletion: IndexDeletionClient
   rateLimiter: { getByName(name: string): RateLimiterStub }
   execution: { waitUntil(promise: Promise<unknown>): void }
 }
@@ -62,6 +72,7 @@ export function gatewayContext(source: Record<string, unknown>, execution: Gatew
     vectors: source.CHUNK_VECTORS as VectorIndex,
     evalReports: source.CHUNK_BATCHES as EvalReportBucket,
     repositoryIndexing: source.REPOSITORY_INDEXING as RepositoryIndexingClient,
+    indexDeletion: source.INDEX_DELETION as IndexDeletionClient,
     rateLimiter: source.RATE_LIMITER as GatewayContext['rateLimiter'],
     execution,
   }
@@ -85,6 +96,10 @@ export function getEvalReports(): EvalReportBucket {
 
 export function getRepositoryIndexing(): RepositoryIndexingClient {
   return context().repositoryIndexing
+}
+
+export function getIndexDeletion(): IndexDeletionClient {
+  return context().indexDeletion
 }
 
 export function getRateLimiter(): GatewayContext['rateLimiter'] {

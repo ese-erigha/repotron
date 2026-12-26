@@ -28,7 +28,7 @@ A manual Eval run on `develop` writes the R2 summary. The summary holds the aver
 
 `answered_questions` stores the live question, the answer, the citations, the retrieved citations, the model ids, the token counts, and the times. The product has no user-feedback field and no review step that adds a confirmed failure to the golden set.
 
-A pull request that changes only `apps/pipeline` or `apps/indexer` does not rebuild the staging index. The job log says that change is invisible. The eval does not re-index the three golden repositories.
+A pull request that changes `apps/pipeline` or `apps/indexer` rebuilds the `developit/mitt` fixture index on a preview pipeline. The job then scores the fixture questions. It does not re-index Hono, Zod, or Flask.
 
 ## 2. Gap against the playbook
 
@@ -82,7 +82,7 @@ Do the work in this order. Each step uses the current harness.
    Read `answered_questions` for review. A person confirms a bad answer. Add one sanitized question to the golden set, with the ground-truth line ranges. Mark that question as a canary. Do not add a live question by itself. It has no ground-truth ranges.
 
 9. Score an index change on a separate path.
-   A pipeline or indexer pull request must rebuild a fixture index before the questions run. Until that path exists, those pull requests stay unscored. The current job already prints that limit. Do not treat a green gateway eval as a score for chunking or embedding.
+   A pipeline or indexer pull request rebuilds the fixture index before the fixture questions run. Do not treat a green gateway eval as a score for chunking or embedding.
 
 ## 5. What a finished conversion contains
 
@@ -169,10 +169,10 @@ Pull request: yes, for each confirmed failure that joins the golden set. The rev
 
 ### Stage 7. Indexer and pipeline scoring
 
-Owner: a person, then the agent.
+Owner: the agent.
 
-- A person decides whether an indexer pull request must rebuild a fixture index in CI.
-- If the answer is yes, the agent adds that re-index path and scores the golden questions after it.
-- If the answer is no, those pull requests stay unscored. The job log keeps the current limit.
+- Rebuild a pinned fixture index when a pull request changes the pipeline or the indexer.
+- Score the fixture questions after that rebuild.
+- Keep the live Hono, Zod, and Flask indexes unchanged.
 
-Pull request: yes, only if the decision is to rebuild a fixture index in CI. The decision itself is not a pull request.
+Pull request: yes. The preview pipeline, the fixture rebuild, and the fixture score are code changes.

@@ -51,6 +51,7 @@ jobs:
     outputs:
       score: ${{ steps.gate.outputs.score }}
       preview: ${{ steps.gate.outputs.preview }}
+      index: ${{ steps.gate.outputs.index }}
       migrations: ${{ steps.gate.outputs.migrations }}
     steps:
       - uses: actions/checkout@v4
@@ -63,6 +64,7 @@ jobs:
           if [ -f apps/evals/skip-score ]; then
             echo "score=false" >> "$GITHUB_OUTPUT"
             echo "preview=false" >> "$GITHUB_OUTPUT"
+            echo "index=false" >> "$GITHUB_OUTPUT"
             echo "migrations=false" >> "$GITHUB_OUTPUT"
             echo "The 30-question eval is off until apps/evals/skip-score is removed."
             exit 0
@@ -70,6 +72,7 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "score=true" >> "$GITHUB_OUTPUT"
             echo "preview=false" >> "$GITHUB_OUTPUT"
+            echo "index=false" >> "$GITHUB_OUTPUT"
             echo "migrations=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -77,6 +80,7 @@ jobs:
           echo "$files"
           preview=false
           score=false
+          index=false
           if echo "$files" | grep -qE '^(apps/gateway/|packages/domain/|packages/db/)'; then
             preview=true
             score=true
@@ -84,15 +88,17 @@ jobs:
           if echo "$files" | grep -qE '^(apps/evals/|\.github/workflows/eval\.yml$)'; then
             score=true
           fi
+          if echo "$files" | grep -qE '^(apps/pipeline/|apps/indexer/|apps/evals/golden/fixture/|apps/evals/src/evals/rebuild\.py|apps/evals/src/evals/fixture\.py|apps/gateway/src/domain/eval-indexes/|\.github/workflows/eval\.yml$)'; then
+            preview=true
+            index=true
+          fi
           echo "score=${score}" >> "$GITHUB_OUTPUT"
           echo "preview=${preview}" >> "$GITHUB_OUTPUT"
+          echo "index=${index}" >> "$GITHUB_OUTPUT"
           if echo "$files" | grep -qE '^infra/migrations/.*\.sql$'; then
             echo "migrations=true" >> "$GITHUB_OUTPUT"
           else
             echo "migrations=false" >> "$GITHUB_OUTPUT"
-          fi
-          if echo "$files" | grep -qE '^(apps/pipeline/|apps/indexer/)'; then
-            echo "A parsing or embedding change is invisible to this eval. The questions read indexes that are already built."
           fi
 
   schema:
@@ -106,9 +112,107 @@ jobs:
           echo "A schema change is scored after the merge."
           exit 1
 
-  preview:
+  preview-pipeline:
     needs: [lint, changes]
-    if: github.event.action != 'closed' && github.event_name == 'pull_request' && needs.changes.outputs.preview == 'true' && needs.changes.outputs.migrations != 'true'
+    if: github.event.action != 'closed' && github.event_name == 'pull_request' && needs.changes.outputs.index == 'true' && needs.changes.outputs.migrations != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    name: Upload the pipeline preview
+    outputs:
+      worker: ${{ steps.preview.outputs.worker }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo run build --filter=pipeline...
+      - name: Deploy the pull request pipeline
+        id: preview
+        working-directory: apps/pipeline
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PIPELINE_GITHUB_TOKEN: ${{ secrets.PIPELINE_GITHUB_TOKEN }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CF_AIG_TOKEN: ${{ secrets.CF_AIG_TOKEN }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          worker_name="repotron-pr-${{ github.event.pull_request.number }}-pipeline"
+          if [ "${#worker_name}" -gt 63 ]; then
+            echo "The preview name is longer than 63 characters."
+            exit 1
+          fi
+          for secret_name in PIPELINE_GITHUB_TOKEN OPENROUTER_API_KEY CF_AIG_TOKEN R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY; do
+            secret_value=$(printenv "$secret_name" || true)
+            if [ -z "$secret_value" ]; then
+              echo "The GitHub secret ${secret_name} is missing."
+              exit 1
+            fi
+          done
+          export PREVIEW_WORKER="$worker_name"
+          export PREVIEW_NUMBER="${{ github.event.pull_request.number }}"
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          path = Path("cloudflare.config.ts")
+          text = path.read_text()
+          number = os.environ["PREVIEW_NUMBER"]
+          worker = os.environ["PREVIEW_WORKER"]
+          replacements = {
+              "import { bindings, defineConfig, defineContainer, exports, triggers } from 'cf/config'": "import { bindings, defineConfig, defineContainer, exports } from 'cf/config'",
+              "name: 'repotron-staging-indexer'": f"name: 'repotron-pr-{number}-indexer'",
+              "name: 'repotron-staging-pipeline'": f"name: '{worker}'",
+              "name: 'repotron-staging-repository-indexing'": f"name: 'repotron-pr-{number}-repository-indexing'",
+              "name: 'repotron-staging-index-deletion'": f"name: 'repotron-pr-{number}-index-deletion'",
+              "worker: 'repotron-staging-pipeline'": f"worker: '{worker}'",
+              "    triggers: [triggers.scheduled({ schedule: '0 4 * * *' })],\n": "",
+          }
+          for old, new in replacements.items():
+              if old not in text:
+                  raise SystemExit(f"The pipeline preview text was not found: {old}")
+              text = text.replace(old, new)
+          path.write_text(text)
+          PY
+          jq -n \
+            --arg github "$PIPELINE_GITHUB_TOKEN" \
+            --arg openrouter "$OPENROUTER_API_KEY" \
+            --arg aig "$CF_AIG_TOKEN" \
+            --arg r2id "$R2_ACCESS_KEY_ID" \
+            --arg r2secret "$R2_SECRET_ACCESS_KEY" \
+            '{GITHUB_TOKEN:$github, OPENROUTER_API_KEY:$openrouter, CF_AIG_TOKEN:$aig, R2_ACCESS_KEY_ID:$r2id, R2_SECRET_ACCESS_KEY:$r2secret}' \
+            > "$RUNNER_TEMP/pipeline-secrets.json"
+          attempt=1
+          while [ "$attempt" -le 3 ]; do
+            if pnpm exec cf deploy --force --message "${{ github.sha }}" --secrets-file "$RUNNER_TEMP/pipeline-secrets.json"; then
+              echo "worker=${worker_name}" >> "$GITHUB_OUTPUT"
+              rm -f "$RUNNER_TEMP/pipeline-secrets.json"
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              rm -f "$RUNNER_TEMP/pipeline-secrets.json"
+              exit 1
+            fi
+            sleep 15
+            attempt=$((attempt + 1))
+          done
+
+  preview:
+    needs: [lint, changes, preview-pipeline]
+    if: |
+      always() &&
+      github.event.action != 'closed' &&
+      github.event_name == 'pull_request' &&
+      needs.changes.result == 'success' &&
+      needs.changes.outputs.preview == 'true' &&
+      needs.changes.outputs.migrations != 'true' &&
+      needs.lint.result == 'success' &&
+      (needs.preview-pipeline.result == 'success' || needs.preview-pipeline.result == 'skipped')
     runs-on: ubuntu-latest
     name: Upload the gateway preview
     outputs:
@@ -135,6 +239,8 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           CF_AIG_TOKEN: ${{ secrets.CF_AIG_TOKEN }}
           EVAL_TOKEN: ${{ secrets.EVAL_TOKEN }}
+          PREVIEW_PIPELINE: ${{ needs.preview-pipeline.outputs.worker }}
+          PREVIEW_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           worker_name="repotron-pr-${{ github.event.pull_request.number }}-gateway"
           if [ "${#worker_name}" -gt 63 ]; then
@@ -158,7 +264,20 @@ jobs:
           new = f"    name: '{os.environ['PREVIEW_WORKER']}',"
           if old not in text:
               raise SystemExit("The gateway name line was not found.")
-          path.write_text(text.replace(old, new, 1))
+          text = text.replace(old, new, 1)
+          pipeline = os.environ.get("PREVIEW_PIPELINE", "").strip()
+          if pipeline:
+              number = os.environ["PREVIEW_NUMBER"]
+              replacements = {
+                  "name: 'repotron-staging-repository-indexing'": f"name: 'repotron-pr-{number}-repository-indexing'",
+                  "name: 'repotron-staging-index-deletion'": f"name: 'repotron-pr-{number}-index-deletion'",
+                  "worker: 'repotron-staging-pipeline'": f"worker: '{pipeline}'",
+              }
+              for before, after in replacements.items():
+                  if before not in text:
+                      raise SystemExit(f"The gateway preview text was not found: {before}")
+                  text = text.replace(before, after)
+          path.write_text(text)
           PY
           jq -n \
             --arg turnstile "$TURNSTILE_SECRET" \
@@ -192,6 +311,58 @@ jobs:
           done
           echo "The preview did not answer at ${origin}/health."
           exit 1
+
+  fixture:
+    needs: [lint, changes, preview]
+    if: |
+      always() &&
+      needs.lint.result == 'success' &&
+      needs.changes.result == 'success' &&
+      needs.changes.outputs.index == 'true' &&
+      needs.changes.outputs.migrations != 'true' &&
+      needs.preview.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    name: Rebuild and score the fixture index
+    concurrency:
+      group: eval-fixture-index
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: apps/evals
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Rebuild the fixture index
+        env:
+          EVAL_TOKEN: ${{ secrets.EVAL_TOKEN }}
+          EVAL_GATEWAY_ORIGIN: ${{ needs.preview.outputs.origin }}
+        run: uv run python -m evals.rebuild build
+      - name: Score the fixture questions
+        env:
+          EVAL_TOKEN: ${{ secrets.EVAL_TOKEN }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CF_AIG_TOKEN: ${{ secrets.CF_AIG_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          EVAL_GATEWAY_ORIGIN: ${{ needs.preview.outputs.origin }}
+        run: uv run python -m evals.fixture
+      - name: Delete the fixture index
+        if: always()
+        env:
+          EVAL_TOKEN: ${{ secrets.EVAL_TOKEN }}
+          EVAL_GATEWAY_ORIGIN: ${{ needs.preview.outputs.origin }}
+        run: uv run python -m evals.rebuild delete
+      - name: Keep the fixture report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fixture-report
+          path: apps/evals/fixture-report.json
+          if-no-files-found: ignore
 
   eval:
     needs: [lint, changes, preview]
@@ -309,7 +480,7 @@ jobs:
   delete-preview:
     if: github.event.action == 'closed'
     runs-on: ubuntu-latest
-    name: Delete the pull request gateway
+    name: Delete the pull request preview
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -318,15 +489,19 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Delete the preview Worker
+      - name: Delete the preview Workers
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          worker_name="repotron-pr-${{ github.event.pull_request.number }}-gateway"
-          if output=$(pnpm exec cf workers delete "$worker_name" --force 2>&1); then
+          delete_worker() {
+            worker_name="$1"
+            if output=$(pnpm exec cf workers delete "$worker_name" --force 2>&1); then
+              printf '%s\n' "$output"
+              return 0
+            fi
             printf '%s\n' "$output"
-            exit 0
-          fi
-          printf '%s\n' "$output"
-          printf '%s\n' "$output" | grep -qi "not found"
+            printf '%s\n' "$output" | grep -qi "not found"
+          }
+          delete_worker "repotron-pr-${{ github.event.pull_request.number }}-gateway"
+          delete_worker "repotron-pr-${{ github.event.pull_request.number }}-pipeline"

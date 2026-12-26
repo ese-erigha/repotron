@@ -33,6 +33,8 @@ Python runs where the work needs it: parsing and evaluation. Parsing a large rep
   ├── POST /api/v1/indexes/:id/questions    retrieve, stream answer
   ├── GET  /api/v1/questions/:id            shared answer
   ├── GET  /api/v1/evals                    dashboard data · Phase 4
+  ├── POST /api/v1/eval-indexes             eval token, rebuild the fixture index
+  ├── POST /api/v1/eval-indexes/:id/deletions  eval token, delete the fixture index
   └── POST /mcp                             agent tools · Bearer MCP_TOKEN or MCP_PUBLIC_TOKEN
     │
     │  Workflow binding
@@ -384,7 +386,7 @@ One environment: staging. Each resource name is `repotron-staging-<role>`, such 
   3. Create each missing CI resource: the R2 bucket, the Vectorize index with its metadata indexes, and the AI Gateway.
   4. Deploy the pipeline, then the gateway. The gateway binds a Workflow of the pipeline. The pipeline deploy builds the indexer image, so the runner needs Docker.
 - `.github/workflows/deploy-web.yml` runs on a push to `develop` when `apps/web`, `packages/domain`, or the lockfile changes. It checks the web package and deploys `repotron-staging-web`. A web-only change does not run the staging workflow.
-- The eval job runs `apps/evals` against staging. It fails on a regression. [evals-workflow.md](evals-workflow.md) describes that job.
+- The eval job runs `apps/evals` against staging. It fails on a regression. A pipeline or indexer pull request rebuilds the fixture index on a preview pipeline before that score. [evals-workflow.md](evals-workflow.md) describes that job.
 - Manual setup: the Cloudflare API token, the D1 database, the Turnstile widget, the GitHub token, the OpenRouter key, the R2 API keys, and the Worker secrets. Each one gives a value that goes into the code or into a secret. [phase-1-plan.md](phase-1-plan.md), section 7, gives the delivery stages and each manual step.
 
 ### Why these Cloudflare products
