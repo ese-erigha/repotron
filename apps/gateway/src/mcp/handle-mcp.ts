@@ -1,4 +1,3 @@
-import { createMcpHandler } from 'agents/mcp/server'
 import { ERROR_CODE, RATE_LIMIT_KIND, type RateLimitKind } from 'repotron-domain'
 
 import { gatewayContext, gatewayStorage } from '../context.ts'
@@ -6,7 +5,7 @@ import { RequestError } from '../http-error.ts'
 import type { RateLimitDecision } from '../rate-limit.ts'
 import { MCP_ACCESS, readMcpAccess } from './mcp-auth.ts'
 import { runMcpCall } from './mcp-call.ts'
-import { createRepotronServer } from './mcp-server.ts'
+import { dispatchMcp, readRpc } from './mcp-server.ts'
 
 const MCP_PATH = '/mcp'
 const MCP_PUBLIC_BUCKET = 'mcp-public'
@@ -18,11 +17,6 @@ type RateLimiterBinding = {
   getByName(name: string): { consume(kind: RateLimitKind): Promise<RateLimitDecision> }
 }
 
-const mcpHandler = createMcpHandler(createRepotronServer, {
-  route: MCP_PATH,
-  corsOptions: false,
-})
-
 export function isMcpPath(pathname: string): boolean {
   return pathname === MCP_PATH
 }
@@ -31,26 +25,18 @@ export function isMcpPath(pathname: string): boolean {
 export async function handleMcp(request: Request, env: unknown, ctx: WorkerContext): Promise<Response> {
   try {
     const access = readMcpAccess(request.headers.get('Authorization'), env)
-    if (access === MCP_ACCESS.public && (await isToolCall(request))) await consumePublicToolCall(env)
+    if (request.method !== 'POST') return methodNotAllowed()
+    const payload = await readRpc(request)
+    if (access === MCP_ACCESS.public && payload.method === TOOL_CALL) await consumePublicToolCall(env)
     const remoteIp = request.headers.get('CF-Connecting-IP') ?? ''
     const source = env as Record<string, unknown>
-    return gatewayStorage.run(gatewayContext(source, ctx), () =>
-      runMcpCall(remoteIp, access, () => mcpHandler(request, env, ctx)),
+    const body = await gatewayStorage.run(gatewayContext(source, ctx), () =>
+      runMcpCall(remoteIp, access, () => dispatchMcp(payload)),
     )
+    return Response.json(body)
   } catch (error) {
     if (error instanceof RequestError) return mcpError(error)
     throw error
-  }
-}
-
-async function isToolCall(request: Request): Promise<boolean> {
-  if (request.method !== 'POST') return false
-  try {
-    const body: unknown = await request.clone().json()
-    if (typeof body !== 'object' || body === null || Array.isArray(body)) return false
-    return 'method' in body && body.method === TOOL_CALL
-  } catch {
-    return false
   }
 }
 
@@ -65,6 +51,11 @@ function readRateLimiter(env: unknown): RateLimiterBinding {
     throw new RequestError(500, ERROR_CODE.internal, 'Something went wrong.')
   }
   return (env as { RATE_LIMITER: RateLimiterBinding }).RATE_LIMITER
+}
+
+function methodNotAllowed(): Response {
+  const body = { jsonrpc: '2.0', error: { code: -32000, message: 'Method not allowed.' }, id: null }
+  return Response.json(body, { status: 405 })
 }
 
 function mcpError(error: RequestError): Response {

@@ -128,7 +128,7 @@ jobs:
         run: |
           database_id=$(pnpm exec cf d1 list --name repotron-staging-db | jq -r '.[] | select(.name == "repotron-staging-db") | .uuid')
           if [ -z "$database_id" ]; then
-            echo "Create D1 repotron-staging-db with cf, as in docs/phase-1-plan.md, section 7."
+            echo "Create D1 repotron-staging-db with cf."
             exit 1
           fi
           echo "id=$database_id" >> "$GITHUB_OUTPUT"

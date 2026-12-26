@@ -19,9 +19,8 @@ Repotron answers questions about a public GitHub repository, with a citation for
 
 - [docs/architecture.md](docs/architecture.md) — system map. Do not copy that tree into this file.
 - [docs/prd.md](docs/prd.md) — behavior, screens, and policies.
-- [docs/features.md](docs/features.md) — the feature list and the build order.
-- [docs/phase-1-plan.md](docs/phase-1-plan.md) — Phase 1 stages, schema, routes, and business constraints.
-- [docs/phase-1-ui-plan.md](docs/phase-1-ui-plan.md) — Phase 1 screens, components, and client code.
+- [docs/how-it-works.md](docs/how-it-works.md) — the visitor path from a link to an answer.
+- [docs/rag-evaluation-playbook.md](docs/rag-evaluation-playbook.md) — the eval method.
 
 ## Tooling
 
@@ -59,7 +58,7 @@ Do not use `ALTER COLUMN … SET DEFAULT (strftime(…))`. D1 returns error 7500
 
 ## Web
 
-`apps/web` follows the closetza layout in [docs/phase-1-ui-plan.md](docs/phase-1-ui-plan.md), section 2.
+`apps/web` uses one folder for each feature under `src/`.
 
 - One folder for each feature under `src/`. Shared folders are `screens/`, `shell/`, `ui/`, and `services/api/`.
 - A screen composes feature components. A feature component owns one visual piece. Move a second piece, such as a header, a form, a list row, or a menu, into its own file in the same folder.
