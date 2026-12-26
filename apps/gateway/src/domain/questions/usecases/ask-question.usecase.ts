@@ -100,12 +100,30 @@ async function retrieveQuestionChunks(
   return retrieveAnswerChunks(indexId, question)
 }
 
-function listReadme(indexId: string): Promise<SourceChunkRecord[]> {
-  return getRepositories().sourceChunks.listByPath({
+async function listReadme(indexId: string): Promise<SourceChunkRecord[]> {
+  const root = await getRepositories().sourceChunks.listByPath({
     indexId,
     path: README_FILE,
     maxStartLine: README_MAX_START_LINE,
   })
+  if (root.length > 0) return root
+  const nested = await getRepositories().sourceChunks.listNestedReadmes({
+    indexId,
+    maxStartLine: README_MAX_START_LINE,
+  })
+  return asRootReadme(nested)
+}
+
+function asRootReadme(chunks: SourceChunkRecord[]): SourceChunkRecord[] {
+  const path = shortestReadmePath(chunks)
+  if (path === undefined) return []
+  return chunks.filter((chunk) => chunk.path === path).map((chunk) => ({ ...chunk, path: README_FILE }))
+}
+
+function shortestReadmePath(chunks: SourceChunkRecord[]): string | undefined {
+  const paths = [...new Set(chunks.map((chunk) => chunk.path))]
+  paths.sort((left, right) => left.length - right.length || left.localeCompare(right))
+  return paths[0]
 }
 
 function prependReadme(found: SourceChunkRecord[], readme: SourceChunkRecord[]): SourceChunkRecord[] {

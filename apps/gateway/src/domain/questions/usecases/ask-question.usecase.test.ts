@@ -169,6 +169,24 @@ describe('askQuestion', () => {
     assert.equal(text.includes('"path":"README.md"'), true)
   })
 
+  it('when the root readme is missing, then the nested readme is returned as README.md', async () => {
+    const stream = await gatewayStorage.run(
+      context({ calls: { n: 0 }, allowed: true, nestedReadme: true }),
+      () =>
+        askQuestion({
+          indexId: '9-abc',
+          body: { question: 'What is Zod?', turnstileToken: 'token' },
+          remoteIp: '203.0.113.5',
+          evalToken: 'eval-token',
+          retrieval: '',
+        }),
+    )
+    const text = await new Response(stream).text()
+
+    assert.equal(text.includes('"path":"README.md"'), true)
+    assert.equal(text.includes('Zod is a validation library.'), true)
+  })
+
   it('when the question asks for a policy, then the readme is not loaded', async () => {
     const readmeCalls = { n: 0 }
     const stream = await gatewayStorage.run(
@@ -222,6 +240,7 @@ function context(input: {
   keyword?: { indexId: string; match: string }
   onVectorQuery?: () => void
   readme?: boolean
+  nestedReadme?: boolean
   readmeCalls?: { n: number }
 }): GatewayContext {
   globalThis.fetch = (async (url: string | URL) => {
@@ -253,6 +272,24 @@ function context(input: {
               startLine: 3,
               endLine: 19,
               content: 'Flask is a web framework.',
+              identifiers: '',
+            },
+          ]
+        },
+        listNestedReadmes: async () => {
+          if (!input.nestedReadme) return []
+          return [
+            {
+              id: 'nested-readme',
+              indexId: '9-abc',
+              seq: 0,
+              path: 'packages/zod/README.md',
+              language: 'markdown',
+              symbol: 'Zod',
+              kind: 'heading',
+              startLine: 39,
+              endLine: 63,
+              content: 'Zod is a validation library.',
               identifiers: '',
             },
           ]

@@ -1,4 +1,4 @@
-import { and, asc, count, eq, inArray, lte } from 'drizzle-orm'
+import { and, asc, count, eq, inArray, like, lte } from 'drizzle-orm'
 
 import type { RepotronDatabase } from '../create-database.ts'
 import { sourceChunks, type NewSourceChunkRecord, type SourceChunkRecord } from '../schema/source-chunks.ts'
@@ -9,6 +9,7 @@ export type DeleteChunksThroughInput = { indexId: string; lastId: string }
 export type ListChunkPathsInput = { indexId: string; limit: number }
 export type ListChunksByKeywordInput = { indexId: string; match: string; limit: number }
 export type ListChunksByPathInput = { indexId: string; path: string; maxStartLine: number }
+export type ListNestedReadmeInput = { indexId: string; maxStartLine: number }
 
 export class SourceChunkRepository {
   private readonly database: RepotronDatabase
@@ -84,6 +85,20 @@ export class SourceChunkRepository {
         ),
       )
       .orderBy(asc(sourceChunks.startLine), asc(sourceChunks.seq))
+  }
+
+  async listNestedReadmes(input: ListNestedReadmeInput): Promise<SourceChunkRecord[]> {
+    return this.database
+      .select()
+      .from(sourceChunks)
+      .where(
+        and(
+          eq(sourceChunks.indexId, input.indexId),
+          like(sourceChunks.path, '%/README.md'),
+          lte(sourceChunks.startLine, input.maxStartLine),
+        ),
+      )
+      .orderBy(asc(sourceChunks.path), asc(sourceChunks.startLine), asc(sourceChunks.seq))
   }
 
   async listPaths(input: ListChunkPathsInput): Promise<string[]> {

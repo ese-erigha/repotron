@@ -145,6 +145,29 @@ describe('repositories', () => {
     assert.deepEqual(rows.map((row) => row.id), ['readme-0', 'readme-1', 'readme-2', 'readme-3', 'readme-4'])
   })
 
+  it('when the root readme is missing, then the nested readme chunks are returned', async () => {
+    const repositories = openRepositories()
+    await repositories.githubRepositories.upsert({
+      id: '9',
+      owner: 'owner',
+      name: 'repo',
+      defaultBranch: 'main',
+      now: 1,
+    })
+    await repositories.repositoryIndexes.insertQueued({
+      id: '9-abc',
+      repositoryId: '9',
+      commitSha: 'abc',
+      embeddingModelId: EMBEDDING_MODEL_ID,
+      now: 1,
+    })
+    const nested = { ...chunk('nested-readme', 0), path: 'packages/zod/README.md', startLine: 39, endLine: 63 }
+    const other = { ...chunk('other-readme', 1), path: 'packages/docs-v3/README_KO.md', startLine: 1, endLine: 10 }
+    await repositories.sourceChunks.insertBatch([nested, other])
+    const rows = await repositories.sourceChunks.listNestedReadmes({ indexId: '9-abc', maxStartLine: 80 })
+    assert.deepEqual(rows.map((row) => row.path), ['packages/zod/README.md'])
+  })
+
   it('when a page of chunks is deleted, then a later chunk remains', async () => {
     const repositories = openRepositories()
     await repositories.githubRepositories.upsert({
